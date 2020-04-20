@@ -1,5 +1,6 @@
 package com.etang.nt_launcher.launcher.settings.about;
 
+import android.app.AlertDialog;
 import android.app.ProgressDialog;
 import android.content.Intent;
 import android.graphics.Paint;
@@ -12,7 +13,9 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.etang.nt_launcher.BuildConfig;
 import com.etang.nt_launcher.R;
+import com.etang.nt_launcher.launcher.settings.SettingActivity;
 import com.etang.nt_launcher.tool.dialog.CheckUpdateDialog;
 
 public class AboutActivity extends AppCompatActivity {
@@ -37,7 +40,8 @@ public class AboutActivity extends AppCompatActivity {
             }
         });
         //标题
-        ((TextView) findViewById(R.id.tv_title_text)).setText("关于");
+        String version = BuildConfig.VERSION_NAME;
+        ((TextView) findViewById(R.id.tv_title_text)).setText("关于  " + version);
         iv_about_logo = (ImageView) findViewById(R.id.iv_about_logo);
         iv_about_logo.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -49,5 +53,26 @@ public class AboutActivity extends AppCompatActivity {
                 CheckUpdateDialog.check_update(AboutActivity.this, progressDialog);
             }
         });
+        ((TextView) findViewById(R.id.tv_title_imagetext)).setText("当前版本");
+        ((TextView) findViewById(R.id.tv_title_imagetext)).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                show_dialog();
+            }
+        });
+        ((ImageView) findViewById(R.id.iv_title_imagebutton)).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                show_dialog();
+            }
+        });
+    }
+
+    private void show_dialog() {
+        String version = BuildConfig.VERSION_NAME;
+        AlertDialog.Builder builder = new AlertDialog.Builder(AboutActivity.this);
+        builder.setMessage("当前版本\n" + version);
+        builder.setPositiveButton("我知道了", null);
+        builder.show();
     }
 }
