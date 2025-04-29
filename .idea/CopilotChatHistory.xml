@@ -4,6 +4,18 @@
     <option name="conversations">
       <list>
         <Conversation>
+          <option name="createTime" value="1745893819541" />
+          <option name="id" value="01967f6184957d1aae50d373e60eced1" />
+          <option name="title" value="新对话 2025年4月29日 10:30:19" />
+          <option name="updateTime" value="1745893819541" />
+        </Conversation>
+        <Conversation>
+          <option name="createTime" value="1745889773043" />
+          <option name="id" value="01967f23c5f37256b01abf54adbeb73d" />
+          <option name="title" value="新对话 2025年4月29日 09:22:53" />
+          <option name="updateTime" value="1745889773043" />
+        </Conversation>
+        <Conversation>
           <option name="createTime" value="1744096626731" />
           <option name="id" value="01961442882b7d7c9b5eb4d6398053a8" />
           <option name="title" value="#File:MainActivity.java #File:activity_main_new.xm" />
@@ -52,29 +64,7 @@
                 </option>
                 <option name="status" value="SUCCESS" />
                 <option name="variables">
-                  <list>
-                    <FileVariable>
-                      <option name="endOffset" value="23" />
-                      <option name="identifierHash" value="VARIABLE_f777afa446e8378f854c6ff9f065d7f9257f528a628eea8af164dcdfd8ec07fb" />
-                      <option name="selectedPlaceHolder">
-                        <Object />
-                      </option>
-                      <option name="selectedVariable">
-                        <Object />
-                      </option>
-                    </FileVariable>
-                    <FileVariable>
-                      <option name="endOffset" value="51" />
-                      <option name="identifierHash" value="VARIABLE_0b9f3fe2679a7e492619351f1d780096de0496e3a6dd0e8f1c2a58dbdee72673" />
-                      <option name="selectedPlaceHolder">
-                        <Object />
-                      </option>
-                      <option name="selectedVariable">
-                        <Object />
-                      </option>
-                      <option name="startOffset" value="24" />
-                    </FileVariable>
-                  </list>
+                  <list />
                 </option>
               </Turn>
             </list>
@@ -109,18 +99,7 @@
                 </option>
                 <option name="status" value="SUCCESS" />
                 <option name="variables">
-                  <list>
-                    <CodebaseVariable>
-                      <option name="endOffset" value="9" />
-                      <option name="identifierHash" value="VARIABLE_7d9dfaf52c722e05998a50779005aa1eac507290def57d56c3f3378918e2b837" />
-                      <option name="selectedPlaceHolder">
-                        <Object />
-                      </option>
-                      <option name="selectedVariable">
-                        <Object />
-                      </option>
-                    </CodebaseVariable>
-                  </list>
+                  <list />
                 </option>
               </Turn>
             </list>
