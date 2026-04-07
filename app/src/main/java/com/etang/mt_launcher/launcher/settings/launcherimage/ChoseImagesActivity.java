@@ -74,9 +74,6 @@ public class ChoseImagesActivity extends AppCompatActivity {
                 SharedPreferences.Editor editor = getSharedPreferences("info", MODE_PRIVATE).edit();
                 editor.putString("images_info", "applist");
                 editor.apply();
-                MainActivity.tg_apps_state.setChecked(true);
-                MainActivity.iv_index_back.setVisibility(View.INVISIBLE);
-                MainActivity.mListView.setVisibility(View.VISIBLE);
                 MTCore.showToast(ChoseImagesActivity.this, "已更换：应用列表", true);
             }
         });
@@ -87,10 +84,6 @@ public class ChoseImagesActivity extends AppCompatActivity {
                 SharedPreferences.Editor editor = getSharedPreferences("info", MODE_PRIVATE).edit();
                 editor.putString("images_info", "mz");
                 editor.apply();
-                MainActivity.iv_index_back.setImageResource(R.drawable.mi_meizi);
-                MainActivity.tg_apps_state.setChecked(false);
-                MainActivity.iv_index_back.setVisibility(View.VISIBLE);
-                MainActivity.mListView.setVisibility(View.INVISIBLE);
                 MTCore.showToast(ChoseImagesActivity.this, "已更换：妹子", true);
             }
         });
@@ -101,10 +94,6 @@ public class ChoseImagesActivity extends AppCompatActivity {
                 SharedPreferences.Editor editor = getSharedPreferences("info", MODE_PRIVATE).edit();
                 editor.putString("images_info", "ql");
                 editor.apply();
-                MainActivity.iv_index_back.setImageResource(R.drawable.mi_haole);
-                MainActivity.tg_apps_state.setChecked(false);
-                MainActivity.iv_index_back.setVisibility(View.VISIBLE);
-                MainActivity.mListView.setVisibility(View.INVISIBLE);
                 MTCore.showToast(ChoseImagesActivity.this, "已更换：情侣", true);
             }
         });
@@ -115,10 +104,6 @@ public class ChoseImagesActivity extends AppCompatActivity {
                 SharedPreferences.Editor editor = getSharedPreferences("info", MODE_PRIVATE).edit();
                 editor.putString("images_info", "ll");
                 editor.apply();
-                MainActivity.iv_index_back.setImageResource(R.drawable.mi_luoli);
-                MainActivity.tg_apps_state.setChecked(false);
-                MainActivity.iv_index_back.setVisibility(View.VISIBLE);
-                MainActivity.mListView.setVisibility(View.INVISIBLE);
                 MTCore.showToast(ChoseImagesActivity.this, "已更换：萝莉", true);
             }
         });
@@ -129,10 +114,6 @@ public class ChoseImagesActivity extends AppCompatActivity {
                 SharedPreferences.Editor editor = getSharedPreferences("info", MODE_PRIVATE).edit();
                 editor.putString("images_info", "zy");
                 editor.apply();
-                MainActivity.iv_index_back.setImageResource(R.drawable.mi_zhiyu);
-                MainActivity.tg_apps_state.setChecked(false);
-                MainActivity.iv_index_back.setVisibility(View.VISIBLE);
-                MainActivity.mListView.setVisibility(View.INVISIBLE);
                 MTCore.showToast(ChoseImagesActivity.this, "已更换：知遇", true);
             }
         });
@@ -143,16 +124,7 @@ public class ChoseImagesActivity extends AppCompatActivity {
                 SharedPreferences.Editor editor = getSharedPreferences("info", MODE_PRIVATE).edit();
                 editor.putString("images_info", "app_wallpaper");
                 editor.apply();
-                //
-//                SavePermission.check_save_permission(ChoseImagesActivity.this, ChoseImagesActivity.this);//检查存取权限
-//                Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
-//                intent.setType("image/*");
-//                MainActivity.iv_index_back.setImageResource(R.drawable.mi_yali);
-                MainActivity.tg_apps_state.setChecked(false);
-                MainActivity.iv_index_back.setVisibility(View.VISIBLE);
-                MainActivity.mListView.setVisibility(View.INVISIBLE);
                 MTCore.showToast(ChoseImagesActivity.this, "已更换：系统壁纸", true);
-                MainActivity.initSkinMode(ChoseImagesActivity.this, "app_wallpaper");
             }
         });
         //系统壁纸+应用列表
@@ -162,17 +134,7 @@ public class ChoseImagesActivity extends AppCompatActivity {
                 SharedPreferences.Editor editor = getSharedPreferences("info", MODE_PRIVATE).edit();
                 editor.putString("images_info", "app_wallpaper_applist");
                 editor.apply();
-//                //
-//                SavePermission.check_save_permission(ChoseImagesActivity.this, ChoseImagesActivity.this);//检查存取权限
-//                Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
-//                intent.setType("image/*");
-//                startActivityForResult(intent, IMAGE_PICK);
-//                MainActivity.iv_index_back.setImageResource(R.drawable.mi_yali);
-                MainActivity.tg_apps_state.setVisibility(View.GONE);
-                MainActivity.iv_index_back.setVisibility(View.VISIBLE);
-                MainActivity.mListView.setVisibility(View.VISIBLE);
                 MTCore.showToast(ChoseImagesActivity.this, "已更换：系统壁纸和应用列表", true);
-                MainActivity.initSkinMode(ChoseImagesActivity.this, "app_wallpaper_applist");
             }
         });
         tv_title.setText("壁纸设置");

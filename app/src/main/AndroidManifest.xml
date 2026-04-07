@@ -26,11 +26,6 @@
     <!-- 声明应用需要写入外部存储，用于将数据写入外部存储设备 -->
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
 
-    <!-- 声明应用需要读取特权电话状态，这是一个特权权限，通常只有系统应用才能拥有 -->
-    <uses-permission
-        android:name="android.permission.READ_PRIVILEGED_PHONE_STATE"
-        tools:ignore="ProtectedPermissions" />
-
     <!-- 声明应用需要重新启动其他应用或系统组件 -->
     <uses-permission android:name="android.permission.RESTART_PACKAGES" />
 
@@ -45,11 +40,6 @@
 
     <!-- 声明应用可以请求安装其他应用包 -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-
-    <!-- 声明应用可以查询所有其他应用包，这是一个实验性权限，通常只有系统应用才能拥有 -->
-    <uses-permission
-        android:name="android.permission.QUERY_ALL_PACKAGES"
-        tools:ignore="QueryAllPackagesPermission" />
 
     <!--        android:requestLegacyExternalStorage="true"-->
     <!--    android:requestPermissions="true"-->

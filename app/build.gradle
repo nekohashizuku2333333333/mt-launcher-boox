@@ -5,8 +5,6 @@ apply plugin: 'com.android.application'
 android {
     // 编译SDK版本，指定项目编译时使用的Android SDK版本
     compileSdkVersion 33
-    // 构建工具版本，指定项目构建时使用的Android构建工具版本
-    buildToolsVersion '34.0.0'
     // 默认配置
     defaultConfig {
         // 应用ID，用于唯一标识应用
@@ -29,25 +27,25 @@ android {
     signingConfigs {
         // 调试模式的签名配置
         debug {
-            // 密钥别名，用于标识密钥
-            keyAlias 'etang'
-            // 密钥密码，用于保护密钥
-            keyPassword 'xiaoyu0632'
-            // 存储文件路径，指定密钥库文件的位置
-            storeFile file('F:\\Android Studio Data\\projects\\MT-Launcher\\app\\siginFile\\MyNewAppKey.jks')
-            // 存储密码，用于保护密钥库
-            storePassword 'xiaoyu0632'
+            // 密钥别名，用于标识密钥（从gradle.properties读取）
+            keyAlias project.KEY_ALIAS
+            // 密钥密码，用于保护密钥（从gradle.properties读取）
+            keyPassword project.KEY_PASSWORD
+            // 存储文件路径，指定密钥库文件的位置（从gradle.properties读取）
+            storeFile file(project.KEYSTORE_FILE)
+            // 存储密码，用于保护密钥库（从gradle.properties读取）
+            storePassword project.STORE_PASSWORD
         }
         // 发布模式的签名配置
         release {
-            // 密钥别名，用于标识密钥
-            keyAlias 'etang'
-            // 密钥密码，用于保护密钥
-            keyPassword 'xiaoyu0632'
-            // 存储文件路径，指定密钥库文件的位置
-            storeFile file('F:\\Android Studio Data\\projects\\MT-Launcher\\app\\siginFile\\MyNewAppKey.jks')
-            // 存储密码，用于保护密钥库
-            storePassword 'xiaoyu0632'
+            // 密钥别名，用于标识密钥（从gradle.properties读取）
+            keyAlias project.KEY_ALIAS
+            // 密钥密码，用于保护密钥（从gradle.properties读取）
+            keyPassword project.KEY_PASSWORD
+            // 存储文件路径，指定密钥库文件的位置（从gradle.properties读取）
+            storeFile file(project.KEYSTORE_FILE)
+            // 存储密码，用于保护密钥库（从gradle.properties读取）
+            storePassword project.STORE_PASSWORD
         }
     }
     // 构建类型配置，用于定义不同的构建变体，如调试版和发布版
@@ -63,7 +61,7 @@ android {
             // 是否去除无效的资源文件，可减小APK文件大小
             shrinkResources false
             // ProGuard规则文件，指定混淆规则
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             // 签名配置，使用调试模式的签名配置
             signingConfig signingConfigs.debug
         }
@@ -78,7 +76,7 @@ android {
             // 是否去除无效的资源文件，可减小APK文件大小
             shrinkResources true
             // ProGuard规则文件，指定混淆规则
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             // ProGuard规则文件
             // 签名配置，使用发布模式的签名配置
             signingConfig signingConfigs.release
@@ -90,6 +88,14 @@ android {
     buildFeatures {
         // 是否生成BuildConfig文件，该文件包含应用的构建信息
         buildConfig true
+    }
+    
+    // 默认配置扩展，用于添加BuildConfig字段
+    defaultConfig {
+        // 从gradle.properties读取服务器配置
+        buildConfigField "String", "SERVER_WEB_URL_KEY", "\"${project.findProperty('SERVER_WEB_URL_KEY')}\""
+        buildConfigField "String", "SERVER_WECHAT_URL_KEY", "\"${project.findProperty('SERVER_WECHAT_URL_KEY')}\""
+        buildConfigField "String", "SERVER_WECHAT_URL", "\"${project.findProperty('SERVER_WECHAT_URL')}\""
     }
     android {
         // Lint检查配置，用于静态代码分析
@@ -103,9 +109,9 @@ android {
 // 依赖项配置，用于指定项目所依赖的库和框架
 dependencies {
     // Glide图片加载库
-    implementation 'com.github.bumptech.glide:glide:4.12.0'
+    implementation 'com.github.bumptech.glide:glide:4.16.0'
     // Glide注解处理器
-    annotationProcessor 'com.github.bumptech.glide:compiler:4.12.0'
+    annotationProcessor 'com.github.bumptech.glide:compiler:4.16.0'
     // Kotlin BOM（Bill of Materials），用于管理Kotlin库的版本
     implementation(platform("org.jetbrains.kotlin:kotlin-bom:1.8.0"))
     // ZXing二维码扫描库
@@ -113,7 +119,7 @@ dependencies {
     // EventBus事件总线库，用于组件间通信
     implementation("org.greenrobot:eventbus:3.2.0")
     // Jsoup HTML解析库
-    implementation("org.jsoup:jsoup:1.13.1")
+    implementation("org.jsoup:jsoup:1.16.1")
     // 其他库文件，以jar包形式引入
     // implementation(name: "libs", ext: "jar")
     // AppCompat库，用于兼容不同版本的Android系统
@@ -141,5 +147,5 @@ dependencies {
     // CardView库，用于实现卡片视图
     implementation("androidx.cardview:cardview:${cardviewVersion}")
     // Gson库，用于JSON数据的解析和序列化
-    implementation("com.google.code.gson:gson:2.8.6")
+    implementation("com.google.code.gson:gson:2.10.1")
 }

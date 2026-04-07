@@ -148,7 +148,7 @@ public class UnInstallDialog {
             btn_ico.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    show_ico_dialog(context, activity);
+                    show_ico_dialog(context, activity, pakename);
                     builder.dismiss();
                 }
             });
@@ -201,7 +201,7 @@ public class UnInstallDialog {
     }
 
 
-    private static void show_ico_dialog(final Context context, final Activity activity) {
+    private static void show_ico_dialog(final Context context, final Activity activity, final String pakename) {
         try {
             MTCore.check_save_permission(activity);//检查存取权限
             AlertDialog.Builder builder = new AlertDialog.Builder(context);
@@ -213,12 +213,12 @@ public class UnInstallDialog {
                 @Override
                 public void onClick(DialogInterface dialog, int which) {
                     if (et_load_ico_uri.getText().toString().isEmpty()) {
-                        show_ico_dialog(context, activity);
+                        show_ico_dialog(context, activity, pakename);
                         MTCore.showToast(context, "请输入文件名", true);
                     } else {
                         ArrayList<String> arrayList = new ArrayList<>();
                         arrayList = SaveArrayImageUtil.getSearchArrayList(context);
-                        arrayList.add(MainActivity.string_app_info + "-" + et_load_ico_uri.getText().toString());
+                        arrayList.add(pakename + "-" + et_load_ico_uri.getText().toString());
                         SaveArrayImageUtil.saveArrayList(context, arrayList, "1");
                     }
                 }
@@ -231,7 +231,7 @@ public class UnInstallDialog {
                     for (int i = 1; i < arrayList.size(); i++) {
                         String str = arrayList.get(i);
                         String[] all = str.split("-");
-                        if (MainActivity.string_app_info.equals(all[0])) {
+                        if (pakename.equals(all[0])) {
                             arrayList.remove(i);
                             continue;
                         }

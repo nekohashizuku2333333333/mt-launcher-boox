@@ -110,19 +110,21 @@ public class MainActivity extends Activity implements OnClickListener {
     private IntentFilter batteryLevelFilter;
     private Handler handler;
     private Runnable runnable;
-    private static MyDataBaseHelper dbHelper_name_sql;
-    private static SQLiteDatabase db;
-    public static TextView tv_user_id, tv_time_hour, tv_time_min, tv_main_batterystate, tv_city, tv_temp_state, tv_last_updatetime, tv_main_nowdate;
-    public static ImageView iv_setting_button, iv_setting_yinliang, iv_setting_refresh, iv_clean_button, iv_index_back;
-    public static ToggleButton tg_apps_state;
-    public static LinearLayout line_wather, line_bottom;
+    public static MyDataBaseHelper dbHelper_name_sql;
+    public static SQLiteDatabase db;
+    public static TextView tv_user_id;
+    private static TextView tv_time_hour, tv_time_min, tv_main_batterystate;
+    private TextView tv_city, tv_temp_state, tv_last_updatetime, tv_main_nowdate;
+    private ImageView iv_setting_button, iv_setting_yinliang, iv_setting_refresh, iv_clean_button, iv_index_back;
+    private ToggleButton tg_apps_state;
+    private static LinearLayout line_wather, line_bottom;
     public static String string_app_info = "";
     public static GridView mListView;
     public static List<Bean_AppInfo> beanAppInfos = new ArrayList<Bean_AppInfo>();
-    public static boolean offline_mode = false;
+    private static boolean offline_mode = false;
     private AppInstallServer appinstallserver;
     private SharedPreferences sharedPreferences;
-    private static String TAG = "MainActivity";
+    private static final String TAG = "MainActivity";
     //引入MTCore
     private MTCore mtCore = new MTCore();
 
@@ -163,16 +165,22 @@ public class MainActivity extends Activity implements OnClickListener {
                     // startActivity(intent);
                     Intent intent = getPackageManager().getLaunchIntentForPackage(beanAppInfos.get(position).getPackageName());
                     if (intent != null) {//点击的APP无异常
-                        try {
-                            db.execSQL("insert into appuselogs(appname,time)values(?,?)", new String[]{beanAppInfos.get(position).getName(), tv_main_nowdate.getText() + "--" + tv_time_hour.getText() + ":" + tv_time_min.getText()});
-                            intent.putExtra("type", "110");
-                            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                            startActivity(intent);
-                            overridePendingTransition(0, 0);
-                        } catch (Exception e) {
-                            db.execSQL("create table appuselogs (_id integer primary key autoincrement,appname text,time text)");
-                            MTCore.MessageDialog("数据库已部署，请再次点击你要打开的APP", MainActivity.this);
-                        }
+                        final String appName = beanAppInfos.get(position).getName();
+                        final String timeStr = tv_main_nowdate.getText() + "--" + tv_time_hour.getText() + ":" + tv_time_min.getText();
+                        new Thread(new Runnable() {
+                            @Override
+                            public void run() {
+                                try {
+                                    db.execSQL("insert into appuselogs(appname,time)values(?,?)", new String[]{appName, timeStr});
+                                } catch (Exception e) {
+                                    db.execSQL("create table appuselogs (_id integer primary key autoincrement,appname text,time text)");
+                                }
+                            }
+                        }).start();
+                        intent.putExtra("type", "110");
+                        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(intent);
+                        overridePendingTransition(0, 0);
                     } else if (beanAppInfos.get(position).getPackageName().equals(getPackageName() + ".weather")) {//点击了“天气”
                         intent = new Intent(MainActivity.this, WeatherActivity.class);
                         startActivity(intent);
@@ -212,9 +220,9 @@ public class MainActivity extends Activity implements OnClickListener {
                         }
                     } else if (beanAppInfos.get(position).getPackageName().equals(getPackageName() + ".userhelper")) {
                         MTCore.showToast(getApplicationContext(), "打开", true);
-                        intent.putExtra("state", "false");
-                        intent = new Intent(MainActivity.this, WelecomeActivity.class);
-                        startActivity(intent);
+                        Intent intent_help = new Intent(MainActivity.this, WelecomeActivity.class);
+                        intent_help.putExtra("state", "false");
+                        startActivity(intent_help);
                         overridePendingTransition(0, 0);
                     } else {//出现异常
                         MTCore.ErrorDialog(MainActivity.this, "启动APP时出现“Intent”相关的异常", TAG);
@@ -364,19 +372,12 @@ public class MainActivity extends Activity implements OnClickListener {
     }
 
 
-    public static void initSkinMode(Context context, String s) {
+    public void initSkinMode(Context context, String s) {
         try {
             // 获取壁纸管理器
             WallpaperManager wallpaperManager = WallpaperManager.getInstance(context);
             // 获取当前壁纸
             if (ActivityCompat.checkSelfPermission(context, Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
-                // TODO: Consider calling
-                //    ActivityCompat#requestPermissions
-                // here to request the missing permissions, and then overriding
-                //   public void onRequestPermissionsResult(int requestCode, String[] permissions,
-                //                                          int[] grantResults)
-                // to handle the case where the user grants the permission. See the documentation
-                // for ActivityCompat#requestPermissions for more details.
                 return;
             }
             BitmapDrawable wallpaperDrawable = (BitmapDrawable) wallpaperManager.getDrawable();
@@ -384,17 +385,17 @@ public class MainActivity extends Activity implements OnClickListener {
             Bitmap bitmap = Bitmap.createBitmap(wallpaperDrawable.getBitmap());
             // 设置 背景
             if (s.equals("app_wallpaper")) {
-                MainActivity.iv_index_back.setVisibility(View.VISIBLE);
-                MainActivity.mListView.setVisibility(View.GONE);
-                MainActivity.iv_index_back.setImageBitmap(bitmap);
-                MainActivity.tg_apps_state.setVisibility(View.VISIBLE);
+                iv_index_back.setVisibility(View.VISIBLE);
+                mListView.setVisibility(View.GONE);
+                iv_index_back.setImageBitmap(bitmap);
+                tg_apps_state.setVisibility(View.VISIBLE);
                 tg_apps_state.setChecked(false);
             }
             if (s.equals("app_wallpaper_applist")) {
-                MainActivity.iv_index_back.setVisibility(View.VISIBLE);
-                MainActivity.mListView.setVisibility(View.VISIBLE);
-                MainActivity.iv_index_back.setImageBitmap(bitmap);
-                MainActivity.tg_apps_state.setVisibility(View.GONE);
+                iv_index_back.setVisibility(View.VISIBLE);
+                mListView.setVisibility(View.VISIBLE);
+                iv_index_back.setImageBitmap(bitmap);
+                tg_apps_state.setVisibility(View.GONE);
             }
         } catch (Exception e) {
             /**
@@ -402,16 +403,16 @@ public class MainActivity extends Activity implements OnClickListener {
              */
             Bitmap bitmap = Bitmap.createBitmap(400, 400, Bitmap.Config.ARGB_8888); // 创建画布
             drawCanvas(bitmap);
-            MainActivity.iv_index_back.setVisibility(View.VISIBLE);
-            MainActivity.mListView.setVisibility(View.VISIBLE);
-            MainActivity.iv_index_back.setImageBitmap(bitmap);
-            MainActivity.tg_apps_state.setVisibility(View.GONE);
+            iv_index_back.setVisibility(View.VISIBLE);
+            mListView.setVisibility(View.VISIBLE);
+            iv_index_back.setImageBitmap(bitmap);
+            tg_apps_state.setVisibility(View.GONE);
 //            MTCore.showToast(context, "系统壁纸出错，重置为白色", true);
             MTCore.ErrorDialog(context, "系统壁纸获取出错 \n 请更改其他壁纸设置 \n 错误信息：" + e.toString(), TAG);
         }
     }
 
-    public static void drawCanvas(Bitmap bitmap) {
+    public void drawCanvas(Bitmap bitmap) {
         bitmap.eraseColor(Color.parseColor("#ff0000")); // 填充颜色
         Canvas canvas = new Canvas(bitmap);
         Paint paint = new Paint();
@@ -421,7 +422,7 @@ public class MainActivity extends Activity implements OnClickListener {
         paint.setStyle(Paint.Style.STROKE); //用于设置字体填充的类型
 //        canvas.drawText("Ken", 100, 100, paint);
         //最后通过Imageview显示出来
-        MainActivity.iv_index_back.setImageBitmap(bitmap);
+        iv_index_back.setImageBitmap(bitmap);
     }
 
 
@@ -687,17 +688,18 @@ public class MainActivity extends Activity implements OnClickListener {
      * SQLite
      */
     public static void rember_name(Context c) {
-        Cursor cursor = MainActivity.db.rawQuery("select * from name", null);
+        Cursor cursor = db.rawQuery("select * from name", null);
         if (cursor.getCount() != 0) {
             cursor.moveToFirst();
             @SuppressLint("Range") String username = cursor.getString(cursor.getColumnIndex("username"));
-            MainActivity.tv_user_id.setText(username);
-            if (MainActivity.tv_user_id.getText().toString().isEmpty()) {
-                MainActivity.tv_user_id.setText("请设置文本（桌面设置中）");
-            } else if (MainActivity.tv_user_id.getText().toString().equals("")) {
-                MainActivity.tv_user_id.setText("请设置文本（桌面设置中）");
+            tv_user_id.setText(username);
+            if (tv_user_id.getText().toString().isEmpty()) {
+                tv_user_id.setText("请设置文本（桌面设置中）");
+            } else if (tv_user_id.getText().toString().equals("")) {
+                tv_user_id.setText("请设置文本（桌面设置中）");
             }
         }
+        cursor.close();
     }
 
     /**
@@ -882,6 +884,12 @@ public class MainActivity extends Activity implements OnClickListener {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        // 清理Handler和Runnable，防止内存泄漏
+        if (handler != null) {
+            handler.removeCallbacks(runnable);
+            handler.removeCallbacksAndMessages(null);
+        }
+        // 注销广播接收器
         unregisterReceiver(batteryLevelRcvr);
         appinstallserver.unregister(this);
     }
@@ -1011,10 +1019,10 @@ public class MainActivity extends Activity implements OnClickListener {
     public static void check_text_size(Context context) {
         try {
             SharedPreferences sharedPreferences = context.getSharedPreferences("info", MODE_PRIVATE);
-            MainActivity.tv_time_hour.setTextSize(Integer.valueOf(sharedPreferences.getString("timetext_hour_size", null)));
-            MainActivity.tv_time_min.setTextSize(Integer.valueOf(sharedPreferences.getString("timetext_min_size", null)));
-            MainActivity.tv_user_id.setTextSize(Integer.valueOf(sharedPreferences.getString("nametext_size", null)));
-            MainActivity.tv_main_batterystate.setTextSize(Integer.valueOf(sharedPreferences.getString("dianchitext_size", null)));
+            tv_time_hour.setTextSize(Integer.valueOf(sharedPreferences.getString("timetext_hour_size", null)));
+            tv_time_min.setTextSize(Integer.valueOf(sharedPreferences.getString("timetext_min_size", null)));
+            tv_user_id.setTextSize(Integer.valueOf(sharedPreferences.getString("nametext_size", null)));
+            tv_main_batterystate.setTextSize(Integer.valueOf(sharedPreferences.getString("dianchitext_size", null)));
         } catch (Exception e) {
             SharedPreferences.Editor editor = context.getSharedPreferences("info", MODE_PRIVATE).edit();
             /**
