@@ -23,31 +23,31 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class AppUseLogsActivity extends AppCompatActivity {
-    //文本，返回，按钮，标题
+    // 文本，返回，按钮，标题
     private TextView tv_button, tv_title;
-    //返回LinearLayout
+    // 返回LinearLayout
     private LinearLayout lv_back;
-    //数据库
+    // 数据库
     private MyDataBaseHelper dbHelper;
     private SQLiteDatabase db;
-    //ListView
+    // ListView
     private ListView lv_1;
     private List<Bean_AppUseLog> list = new ArrayList<Bean_AppUseLog>();
     private ListAdapterHelper_AppUseLog listHelpAdapter;
-    //总使用次数
+    // 总使用次数
     private int all_use_logs_num = 0;
     private TextView tv_uselogs_num;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        //全屏
+        // 全屏
         getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN,
                 WindowManager.LayoutParams.FLAG_FULLSCREEN);
         requestWindowFeature(Window.FEATURE_NO_TITLE);// 无Title
         setContentView(R.layout.activity_app_use_logs);
-        initView();//绑定控件
-        //设置title栏点击事件
+        initView();// 绑定控件
+        // 设置title栏点击事件
         tv_title.setText("App启动记录");
         tv_button.setText("点此清空记录");
         lv_back.setOnClickListener(new View.OnClickListener() {
@@ -56,9 +56,9 @@ public class AppUseLogsActivity extends AppCompatActivity {
                 finish();
             }
         });
-        //优先读取数据库并检查
+        // 优先读取数据库并检查
         initSQL();
-        //删除所有数据
+        // 删除所有数据
         tv_button.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -76,35 +76,36 @@ public class AppUseLogsActivity extends AppCompatActivity {
                 builder.show();
             }
         });
-        //设置总使用次数统计
+        // 设置总使用次数统计
         tv_uselogs_num.setText("从开始统计直到现在，一共启动了" + all_use_logs_num + "次各种APP");
     }
 
     private void initSQL() {
+        Cursor cursor = null;
         try {
             list.clear();
             lv_1.setAdapter(null);
             listHelpAdapter.setData(null);
-            Cursor cursor = db.rawQuery("select * from appuselogs", null);
-            if (cursor.getCount() != 0) {
+            cursor = db.rawQuery("select * from appuselogs", null);
+            if (cursor != null && cursor.getCount() != 0) {
                 all_use_logs_num = cursor.getCount();
-                for (int i = 0; i < cursor.getCount(); i++) {
-                    cursor.moveToNext();
-                    list.add(new Bean_AppUseLog(cursor.getString(cursor
-                            .getColumnIndex("appname")), cursor.getString(cursor
-                            .getColumnIndex("time"))));
+                while (cursor.moveToNext()) {
+                    list.add(new Bean_AppUseLog(
+                            cursor.getString(cursor.getColumnIndexOrThrow("appname")),
+                            cursor.getString(cursor.getColumnIndexOrThrow("time"))));
                 }
             }
             listHelpAdapter.setData(list);
             lv_1.setAdapter(listHelpAdapter);
         } catch (Exception e) {
-            //存放APP使用记录
-            db.execSQL("create table appuselogs (_id integer primary key autoincrement,appname text,time text)");
-            //重新运行
-            initSQL();
+            // 表不存在时创建，避免递归——仅执行一次
+            db.execSQL(
+                    "create table if not exists appuselogs (_id integer primary key autoincrement,appname text,time text)");
+        } finally {
+            if (cursor != null)
+                cursor.close();
         }
     }
-
 
     private void initView() {
         tv_uselogs_num = (TextView) findViewById(R.id.tv_uselogs_num);
@@ -115,6 +116,15 @@ public class AppUseLogsActivity extends AppCompatActivity {
         dbHelper = new MyDataBaseHelper(getApplicationContext(), "info.db", null, 2);
         db = dbHelper.getWritableDatabase();
         listHelpAdapter = new ListAdapterHelper_AppUseLog(AppUseLogsActivity.this);
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (db != null && db.isOpen())
+            db.close();
+        if (dbHelper != null)
+            dbHelper.close();
     }
 
     /**

@@ -62,38 +62,24 @@ import javax.net.ssl.X509TrustManager;
  */
 
 public class CheckUpdateDialog {
-    //  上下文
+    // 上下文
     private static Context mContext;
-    //  Activity
+    // Activity
     private static Activity mActivity;
-    //  对话框
+    // 对话框
     private static ProgressDialog mDownloadDialog;
-    //  判断是否停止
+    // 判断是否停止
     private static boolean mIsCancel = false;
-    //  进度
+    // 进度
     private static int mProgress;
-    //  文件保存路径
+    // 文件保存路径
     private static String mSavePath;
-    //最新版本号
+    // 最新版本号
     private static int mVersion_new = 0;
-    //当前下载链接
+    // 当前下载链接
     private static String mVersion_Url = "";
-    //当前更新日志
+    // 当前更新日志
     private static String mVersion_Logs = "";
-    private static final X509TrustManager trustAllCert = new X509TrustManager() {
-        @Override
-        public void checkClientTrusted(java.security.cert.X509Certificate[] chain, String authType) throws CertificateException {
-        }
-
-        @Override
-        public void checkServerTrusted(java.security.cert.X509Certificate[] chain, String authType) throws CertificateException {
-        }
-
-        @Override
-        public java.security.cert.X509Certificate[] getAcceptedIssuers() {
-            return new java.security.cert.X509Certificate[]{};
-        }
-    };
 
     /**
      * 检查更新
@@ -129,7 +115,7 @@ public class CheckUpdateDialog {
                             dialog.dismiss();
                             MTCore.showToast_new(error_message, true);
                             Log.e("Error!UpdateDialog.java", "出现错误！！！！！！！: " + error_message);
-//                            MTCore.check_erroe_code(MTCore.error_code_timeout);
+                            // MTCore.check_erroe_code(MTCore.error_code_timeout);
                         }
                         break;
                     case "3":
@@ -144,27 +130,27 @@ public class CheckUpdateDialog {
                     case "5":
                         dialog.dismiss();
                         Bundle data_version = msg.getData();
-                        //获取APP名称
+                        // 获取APP名称
                         String version_Apps = data_version.getString("version_Apps")
                                 .replace("<app>", "")
                                 .replace("</app>", "")
                                 .replace(" ", "");
-                        //获取版本号Code
+                        // 获取版本号Code
                         String version_Code = data_version.getString("version_Code")
                                 .replace("<code>", "")
                                 .replace("</code>", "")
                                 .replace(" ", "");
-                        //获取版本号名字
+                        // 获取版本号名字
                         String version_Name = data_version.getString("version_Name")
                                 .replace("<name>", "")
                                 .replace("</name>", "")
                                 .replace(" ", "");
-                        //获取下载链接
+                        // 获取下载链接
                         String version_Urls = data_version.getString("version_Urls")
                                 .replace("<updateurl>", "")
                                 .replace("</updateurl>", "")
                                 .replace(" ", "");
-                        //获取更新日志
+                        // 获取更新日志
                         String version_Logs = data_version.getString("version_Logs")
                                 .replace("<updatemessage>", "")
                                 .replace("</updatemessage>", "")
@@ -191,19 +177,26 @@ public class CheckUpdateDialog {
                 data.putString("weblink_state", "1");
                 msg_start.setData(data);
                 handler.sendMessage(msg_start);
-                String set_url = "http://yp.nyanon.online/data/User/admin/home/NaiYouApks/for%20web/Android/js/"
+                String set_url = "https://yp.nyanon.online/data/User/admin/home/NaiYouApks/for%20web/Android/js/"
                         + mContext.getPackageName() +
                         ".xml";
                 Log.i("----------", "run: " + set_url);
                 try {
-                    Document doc = Jsoup.connect(set_url).sslSocketFactory(new SSL(trustAllCert)).get();
+                    // 使用 null 让 SSL 类走系统默认信任链，确保证书校验正常
+                    Document doc = Jsoup.connect(set_url)
+                            .timeout(10000)
+                            .sslSocketFactory(new SSL(null))
+                            .get();
                     /**
                      * 开始解析
-                     * */
+                     */
                     final Elements titleAndPic = doc.select("books");
+                    if (titleAndPic == null || titleAndPic.isEmpty()) {
+                        throw new IllegalStateException("update xml parse failed: books is empty");
+                    }
                     /**
                      * 发送结果
-                     * */
+                     */
                     Message msg_version = new Message();
                     Bundle data_version = new Bundle();
                     data_version.putString("weblink_state", "5");
@@ -239,7 +232,8 @@ public class CheckUpdateDialog {
                 final AlertDialog.Builder builder = new AlertDialog.Builder(mContext);
                 builder.setCancelable(false);// 设置是否可以通过点击Back键取消
                 builder.setTitle("发现更新");
-                builder.setMessage("发现最新版本：\n" + String.valueOf(mVersion_new) + "\nAPP需要更新。\n\n更新日志：\n" + mVersion_Logs);
+                builder.setMessage(
+                        "发现最新版本：\n" + String.valueOf(mVersion_new) + "\nAPP需要更新。\n\n更新日志：\n" + mVersion_Logs);
                 builder.setNeutralButton("更新", new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
@@ -252,7 +246,8 @@ public class CheckUpdateDialog {
                 final AlertDialog.Builder builder = new AlertDialog.Builder(mContext);
                 builder.setCancelable(false);// 设置是否可以通过点击Back键取消
                 builder.setTitle("未发现更新或本地版本号过高");
-                builder.setMessage("当前版本：" + "\n" + String.valueOf(version_code) + "\n" + "现有版本：" + "\n" + mVersion_new);
+                builder.setMessage(
+                        "当前版本：" + "\n" + String.valueOf(version_code) + "\n" + "现有版本：" + "\n" + mVersion_new);
                 builder.setNeutralButton("重新下载正式版", new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
@@ -263,11 +258,12 @@ public class CheckUpdateDialog {
                 builder.show();
             }
         } else {
-            if (where == "about") {
+            if ("about".equals(where)) {
                 final AlertDialog.Builder builder = new AlertDialog.Builder(mContext);
                 builder.setCancelable(false);// 设置是否可以通过点击Back键取消
                 builder.setTitle("未发现更新");
-                builder.setMessage("当前版本：" + "\n" + String.valueOf(version_code) + "\n" + "现有版本：" + "\n" + mVersion_new);
+                builder.setMessage(
+                        "当前版本：" + "\n" + String.valueOf(version_code) + "\n" + "现有版本：" + "\n" + mVersion_new);
                 builder.setNeutralButton("重新下载", new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
@@ -285,21 +281,23 @@ public class CheckUpdateDialog {
      */
     private static void startUpdate() {
         boolean isGranted = true;
-        //检查Android版本并检查存储权限
+        // 检查Android版本并检查存储权限
         if (android.os.Build.VERSION.SDK_INT >= 23) {
-            if (mActivity.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
-                //如果没有写sd卡权限
+            if (mActivity.checkSelfPermission(
+                    Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+                // 如果没有写sd卡权限
                 isGranted = false;
             }
-            if (mActivity.checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+            if (mActivity.checkSelfPermission(
+                    Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
                 isGranted = false;
             }
             if (!isGranted) {
                 mActivity.requestPermissions(
-                        new String[]{Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission
-                                .ACCESS_FINE_LOCATION,
+                        new String[] { Manifest.permission.ACCESS_COARSE_LOCATION,
+                                Manifest.permission.ACCESS_FINE_LOCATION,
                                 Manifest.permission.READ_EXTERNAL_STORAGE,
-                                Manifest.permission.WRITE_EXTERNAL_STORAGE},
+                                Manifest.permission.WRITE_EXTERNAL_STORAGE },
                         102);
             } else {
             }
@@ -307,7 +305,6 @@ public class CheckUpdateDialog {
         mIsCancel = false;
         showDownloadDialog();
     }
-
 
     /*
      * 显示正在下载对话框
@@ -342,44 +339,52 @@ public class CheckUpdateDialog {
         new Thread(new Runnable() {
             @Override
             public void run() {
+                HttpsURLConnection conn = null;
+                InputStream is = null;
+                FileOutputStream fos = null;
                 try {
                     if (Environment.getExternalStorageState().equals(Environment.MEDIA_MOUNTED)) {
                         String sdPath = Environment.getExternalStorageDirectory() + "/";
-//                      文件保存路径
                         mSavePath = sdPath + mContext.getPackageName() + "/";
                         File dir = new File(mSavePath);
                         if (!dir.exists()) {
                             dir.mkdir();
                         }
-                        // 下载文件
-                        HttpsURLConnection conn = (HttpsURLConnection) new URL(mVersion_Url).openConnection();
-                        conn.setSSLSocketFactory(new SSL(trustAllCert));
+                        conn = (HttpsURLConnection) new URL(mVersion_Url).openConnection();
+                        conn.setSSLSocketFactory(new SSL(null));
+                        conn.setConnectTimeout(10000);
+                        conn.setReadTimeout(15000);
                         conn.connect();
-                        InputStream is = conn.getInputStream();
+                        is = conn.getInputStream();
                         int length = conn.getContentLength();
                         File apkFile = new File(mSavePath, mContext.getPackageName() + "_" + mVersion_new + ".apk");
-                        FileOutputStream fos = new FileOutputStream(apkFile);
+                        fos = new FileOutputStream(apkFile);
                         int count = 0;
                         byte[] buffer = new byte[5120];
                         while (!mIsCancel) {
                             int numread = is.read(buffer);
                             count += numread;
-                            // 计算进度条的当前位置
                             mProgress = (int) (((float) count / length) * 100);
-                            // 更新进度条
                             mUpdateProgressHandler.sendEmptyMessage(1);
-                            // 下载完成
                             if (numread < 0) {
                                 mUpdateProgressHandler.sendEmptyMessage(2);
                                 break;
                             }
                             fos.write(buffer, 0, numread);
                         }
-                        fos.close();
-                        is.close();
                     }
                 } catch (Exception e) {
                     e.printStackTrace();
+                } finally {
+                    try {
+                        if (fos != null)
+                            fos.close();
+                        if (is != null)
+                            is.close();
+                    } catch (Exception ignored) {
+                    }
+                    if (conn != null)
+                        conn.disconnect();
                 }
             }
         }).start();
@@ -424,11 +429,11 @@ public class CheckUpdateDialog {
         }
         File file = new File(mSavePath, mContext.getPackageName() + "_" + mVersion_new + ".apk");
         Intent intent = new Intent(Intent.ACTION_VIEW);
-        //判读版本是否在7.0以上
+        // 判读版本是否在7.0以上
         if (Build.VERSION.SDK_INT >= 24) {
-            //provider authorities
+            // provider authorities
             Uri apkUri = FileProvider.getUriForFile(mContext, mContext.getPackageName() + ".fileprovider", file);
-            //Granting Temporary Permissions to a URI
+            // Granting Temporary Permissions to a URI
             intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             intent.setDataAndType(apkUri, "application/vnd.android.package-archive");
         } else {

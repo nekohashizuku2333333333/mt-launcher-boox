@@ -18,6 +18,8 @@ import com.etang.mt_launcher.tool.beans.Bean_AppInfo;
 import java.util.ArrayList;
 import java.util.List;
 
+import android.util.LruCache;
+
 /**
  * @Package: com.etang.nt_launcher.tool.util
  * @ClassName: GetApps
@@ -28,6 +30,19 @@ import java.util.List;
 public class GetApps {
     //当前页面TAG
     private static String TAG = "GetApps";
+
+    private static LruCache<String, Bitmap> iconCache;
+
+    static {
+        int maxMemory = (int) (Runtime.getRuntime().maxMemory() / 1024);
+        int cacheSize = maxMemory / 8;
+        iconCache = new LruCache<String, Bitmap>(cacheSize) {
+            @Override
+            protected int sizeOf(String key, Bitmap bitmap) {
+                return bitmap.getByteCount() / 1024;
+            }
+        };
+    }
 
     /**
      * 获取APP列表
@@ -47,7 +62,17 @@ public class GetApps {
                 continue;
             }
             Bean_AppInfo mInfo = new Bean_AppInfo();
-            mInfo.setIco(drawableToBitmap(info.activityInfo.applicationInfo.loadIcon(pm)));
+            
+            String cacheKey = packName + "/" + info.activityInfo.name;
+            Bitmap bitmap = iconCache.get(cacheKey);
+            if (bitmap == null) {
+                bitmap = drawableToBitmap(info.activityInfo.applicationInfo.loadIcon(pm));
+                if (bitmap != null) {
+                    iconCache.put(cacheKey, bitmap);
+                }
+            }
+            mInfo.setIco(bitmap);
+            
             mInfo.setName(info.activityInfo.applicationInfo.loadLabel(pm)
                     .toString());
             mInfo.setPackageName(packName);
@@ -76,7 +101,7 @@ public class GetApps {
         mInfo_weather.setPackageName(context.getPackageName() + ".weather");
         Resources r_weather = context.getResources();
         Bitmap bmp_weather = BitmapFactory.decodeResource(r_weather, R.drawable.ic_weather);
-        mInfo_weather.setIco(Bitmap.createBitmap(bmp_weather));
+        mInfo_weather.setIco(bmp_weather);
         list.add(mInfo_weather);
         /**
          * 添加“桌面设置”
@@ -86,30 +111,18 @@ public class GetApps {
         mInfo_launchersetting.setPackageName(context.getPackageName() + ".launchersetting");
         Resources r_launchersetting = context.getResources();
         Bitmap bmp_launchersetting = BitmapFactory.decodeResource(r_launchersetting, R.drawable.ic_setting);
-        mInfo_launchersetting.setIco(Bitmap.createBitmap(bmp_launchersetting));
+        mInfo_launchersetting.setIco(bmp_launchersetting);
         list.add(mInfo_launchersetting);
-//        /**
-//         * 如果设备是多看添加“一键清理”
-//         */
-//        String s_clean = Build.BRAND;
-//        if (s_clean.equals("Allwinner")) {
-//            AppInfo mInfo_systemclean = new AppInfo();
-//            mInfo_systemclean.setName("一键清理");
-//            mInfo_systemclean.setPackageName(context.getPackageName() + ".systemclean");
-//            Resources r_systemclean = context.getResources();
-//            Bitmap bmp_systemclean = BitmapFactory.decodeResource(r_systemclean, R.drawable.ic_clean);
-//            mInfo_systemclean.setIco(Bitmap.createBitmap(bmp_systemclean));
-//            list.add(mInfo_systemclean);
-//        }
-//        /**
-//         * \添加“检查更新”
-//         */
+
+        /**
+         * \添加“检查更新”
+         */
         Bean_AppInfo mInfo_systemupdate = new Bean_AppInfo();
         mInfo_systemupdate.setName(context.getString(R.string.app_desktopupdate));
         mInfo_systemupdate.setPackageName(context.getPackageName() + ".systemupdate");
         Resources r_systemupdate = context.getResources();
         Bitmap bmp_systemupdate = BitmapFactory.decodeResource(r_systemupdate, R.drawable.ic_systemupdate);
-        mInfo_systemupdate.setIco(Bitmap.createBitmap(bmp_systemupdate));
+        mInfo_systemupdate.setIco(bmp_systemupdate);
         list.add(mInfo_systemupdate);
         /**
          * \添加“刷新屏幕”
@@ -119,7 +132,7 @@ public class GetApps {
         mInfo_uirefresh.setPackageName(context.getPackageName() + ".uirefresh");
         Resources r_uirefresh = context.getResources();
         Bitmap bmp_uirefresh = BitmapFactory.decodeResource(r_uirefresh, R.drawable.ic_update);
-        mInfo_uirefresh.setIco(Bitmap.createBitmap(bmp_uirefresh));
+        mInfo_uirefresh.setIco(bmp_uirefresh);
         list.add(mInfo_uirefresh);
         /**
          * \添加“使用记录”
@@ -129,7 +142,7 @@ public class GetApps {
         mInfo_appuserlogs.setPackageName(context.getPackageName() + ".appuserlogs");
         Resources r_mInfo_appuserlogs = context.getResources();
         Bitmap bmp_appuserlogs = BitmapFactory.decodeResource(r_mInfo_appuserlogs, R.drawable.ic_appuserlogs);
-        mInfo_appuserlogs.setIco(Bitmap.createBitmap(bmp_appuserlogs));
+        mInfo_appuserlogs.setIco(bmp_appuserlogs);
         list.add(mInfo_appuserlogs);
         /**
          * \添加“锁屏”
@@ -139,18 +152,8 @@ public class GetApps {
         mInfo_locker.setPackageName(context.getPackageName() + ".locker");
         Resources r_mInfo_locker = context.getResources();
         Bitmap bmp_locker = BitmapFactory.decodeResource(r_mInfo_locker, R.drawable.ic_mtlocker);
-        mInfo_locker.setIco(Bitmap.createBitmap(bmp_locker));
+        mInfo_locker.setIco(bmp_locker);
         list.add(mInfo_locker);
-//        /**
-//         * \添加“工具箱”
-//         */
-//        AppInfo mInfo_userhelper = new AppInfo();
-//        mInfo_userhelper.setName("工具箱");
-//        mInfo_userhelper.setPackageName(context.getPackageName() + ".toolsbox");
-//        Resources r_userhelper = context.getResources();
-//        Bitmap bmp_userhelper = BitmapFactory.decodeResource(r_userhelper, R.drawable.ic_appuserlogs);
-//        mInfo_userhelper.setIco(Bitmap.createBitmap(bmp_userhelper));
-//        list.add(mInfo_userhelper);
     }
 
     /**

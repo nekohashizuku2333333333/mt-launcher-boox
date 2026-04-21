@@ -16,7 +16,6 @@ import java.util.List;
 
 public class ListAdapterHelper_AppUseLog extends BaseAdapter {
 
-
     public Context context;
     public List<Bean_AppUseLog> list = new ArrayList<Bean_AppUseLog>();
 
@@ -27,12 +26,21 @@ public class ListAdapterHelper_AppUseLog extends BaseAdapter {
 
     public void delData(int postion) {
         // TODO Auto-generated method stub
-        MyDataBaseHelper dbHelper = new MyDataBaseHelper(context, "info.db",
-                null, 2);
-        SQLiteDatabase db = dbHelper.getWritableDatabase();
-        Bean_AppUseLog bean = list.get(postion);
-        db.execSQL("delete from appuselogs where appname = ?",
-                new String[]{bean.getName()});
+        MyDataBaseHelper dbHelper = null;
+        SQLiteDatabase db = null;
+        try {
+            dbHelper = new MyDataBaseHelper(context, "info.db", null, 2);
+            db = dbHelper.getWritableDatabase();
+            Bean_AppUseLog bean = list.get(postion);
+            db.execSQL("delete from appuselogs where appname = ?", new String[] { bean.getName() });
+        } finally {
+            if (db != null && db.isOpen()) {
+                db.close();
+            }
+            if (dbHelper != null) {
+                dbHelper.close();
+            }
+        }
     }
 
     public void setData(List<Bean_AppUseLog> list) {
@@ -66,7 +74,7 @@ public class ListAdapterHelper_AppUseLog extends BaseAdapter {
     public View getView(int position, View convertView, ViewGroup parent) {
         // TODO Auto-generated method stub
         View view = LayoutInflater.from(context).inflate(
-                R.layout.activity_app_use_logs_list, null, false);
+                R.layout.activity_app_use_logs_list, parent, false);
         ViewHolder viewHolder = new ViewHolder();
         viewHolder.tv_time = (TextView) view.findViewById(R.id.tv_pass);
         viewHolder.tv_name = (TextView) view.findViewById(R.id.tv_user);

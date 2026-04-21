@@ -8,6 +8,14 @@ import android.view.WindowManager;
 
 public class ErrorDialog {
     public static void show(final Context context, final String e, final String TAG) {
+        if (!(context instanceof android.app.Activity)) {
+            android.util.Log.e(TAG, "Error from non-UI context: " + e);
+            // Non-Activity contexts cannot show AlertDialogs
+            return;
+        }
+        if (((android.app.Activity) context).isFinishing()) {
+            return;
+        }
         //新建一个AlertDialog
         final AlertDialog builder = new AlertDialog.Builder(context).create();
         //设置标题

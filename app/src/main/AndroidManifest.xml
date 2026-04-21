@@ -2,49 +2,43 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
-    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
-    <uses-permission
-        android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
-        tools:ignore="ScopedStorage" />
-    <!-- 声明应用需要INTERNET权限，用于网络通信 -->
+
+    <!-- 网络权限 -->
     <uses-permission android:name="android.permission.INTERNET" />
-
-    <!-- 声明应用需要访问网络状态，用于检查网络连接状态 -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-
-    <!-- 声明应用需要改变WIFI状态，例如打开或关闭WIFI -->
     <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
-
-    <!-- 声明应用需要访问WIFI状态，例如获取当前连接的WIFI信息 -->
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
 
-    <!-- 声明应用需要读取外部存储，用于读取存储在外部存储设备上的文件 -->
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <!-- 存储权限：Android 10及以下，11+建议使用分区存储，避免MANAGE_EXTERNAL_STORAGE -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+    <!-- Android 11+（API 30+）如无特殊需求请勿声明MANAGE_EXTERNAL_STORAGE，避免被拒审 -->
+    <!-- <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" tools:ignore="ScopedStorage" /> -->
 
-    <!-- 声明应用需要写入外部存储，用于将数据写入外部存储设备 -->
-    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+    <!-- 通知权限：Android 13+ -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" android:minSdkVersion="33" />
 
-    <!-- 声明应用需要重新启动其他应用或系统组件 -->
-    <uses-permission android:name="android.permission.RESTART_PACKAGES" />
-
-    <!-- 声明应用需要在设备启动完成后接收通知 -->
+    <!-- 其他权限（如无必要可移除） -->
+    <!-- <uses-permission android:name="android.permission.RESTART_PACKAGES" /> -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-
-    <!-- 声明应用需要设置壁纸 -->
     <uses-permission android:name="android.permission.SET_WALLPAPER" />
-
-    <!-- 声明应用需要读取电话状态，例如检查电话是否在通话中 -->
-    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
-
-    <!-- 声明应用可以请求安装其他应用包 -->
+    <!-- <uses-permission android:name="android.permission.READ_PHONE_STATE" /> -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    
+    <!-- 解决高版本 Android (11+) 由于“包可见性规则”导致获取应用列表不全的问题 -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"
+        tools:ignore="QueryAllPackagesPermission" />
 
-    <!--        android:requestLegacyExternalStorage="true"-->
-    <!--    android:requestPermissions="true"-->
+    <!-- 兼容性注释：
+         - Android 4.0-6.0: 使用Support Library，存储权限需动态申请
+         - Android 7.0-9.0: 适配分区存储过渡
+         - Android 10+（API 29+）: 推荐使用分区存储
+         - Android 13+（API 33+）: 通知权限需动态申请
+         - 高危/特权权限如RESTART_PACKAGES、READ_PHONE_STATE、MANAGE_EXTERNAL_STORAGE，建议移除或仅限特殊场景
+    -->
 
     <application
+        android:name="androidx.multidex.MultiDexApplication"
         android:allowBackup="true"
         android:icon="@drawable/ic_launcher"
         android:label="@string/app_name"
@@ -52,8 +46,7 @@
         android:screenOrientation="portrait"
         android:supportsRtl="true"
         android:testOnly="false"
-        android:theme="@style/AppTheme"
-        android:usesCleartextTraffic="true">
+        android:theme="@style/AppTheme">
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

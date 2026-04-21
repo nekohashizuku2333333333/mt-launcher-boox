@@ -45,11 +45,11 @@ import java.util.List;
  */
 public class HindAppSetting extends AppCompatActivity {
     //APP列表
-    private static List<Bean_AppInfo> beanAppInfos = new ArrayList<Bean_AppInfo>();
+    private List<Bean_AppInfo> beanAppInfos = new ArrayList<Bean_AppInfo>();
     //隐藏的APP列表
-    private static List<Bean_AppInfo> appHindInfos = new ArrayList<Bean_AppInfo>();
+    private List<Bean_AppInfo> appHindInfos = new ArrayList<Bean_AppInfo>();
     //GridView列表
-    private static GridView mHindGridView;
+    private GridView mHindGridView;
     //文本，返回，按钮，标题
     private TextView tv_button, tv_title;
     //返回LinearLayout
@@ -141,8 +141,8 @@ public class HindAppSetting extends AppCompatActivity {
                         }
                     } else if (appHindInfos.get(position).getPackageName().equals(getPackageName() + ".userhelper")) {
                         MTCore.showToast(getApplicationContext(), "打开", true);
-                        intent.putExtra("state", "false");
                         intent = new Intent(HindAppSetting.this, WelecomeActivity.class);
+                        intent.putExtra("state", "false");
                         startActivity(intent);
                         overridePendingTransition(0, 0);
                     } else {//出现异常
@@ -197,7 +197,7 @@ public class HindAppSetting extends AppCompatActivity {
      *
      * @param context
      */
-    public static void initAppList(Context context) {
+    public void initAppList(Context context) {
         beanAppInfos.clear();
         appHindInfos.clear();
         beanAppInfos = GetApps.GetAppList1(context);

@@ -10,7 +10,7 @@ android {
         // 应用ID，用于唯一标识应用
         applicationId "com.etang.mt_launcher"
         // 最低支持的SDK版本，低于此版本的设备将无法安装应用
-        minSdkVersion 15
+        minSdkVersion 19
         // 目标SDK版本，指定应用设计所针对的Android系统版本
         targetSdkVersion 33
         // 版本号，用于内部版本管理，通常是一个整数
@@ -125,7 +125,9 @@ dependencies {
     // AppCompat库，用于兼容不同版本的Android系统
     implementation("androidx.appcompat:appcompat:${appcompatVersion}")
     // NoPermission库，用于处理权限请求
-    implementation("ru.alexbykov:nopermission:1.1.2")
+    implementation("ru.alexbykov:nopermission:1.1.2") {
+        exclude group: 'com.android.support'
+    }
     // ConstraintLayout布局库
     implementation("androidx.constraintlayout:constraintlayout:${constraintlayoutVersion}")
     // Material Design库，用于实现Material Design风格的界面
@@ -148,4 +150,6 @@ dependencies {
     implementation("androidx.cardview:cardview:${cardviewVersion}")
     // Gson库，用于JSON数据的解析和序列化
     implementation("com.google.code.gson:gson:2.10.1")
+    // MultiDex支持库，用于兼容Android 4.4分包
+    implementation("androidx.multidex:multidex:2.0.1")
 }

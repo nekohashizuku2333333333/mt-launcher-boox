@@ -90,7 +90,7 @@ public class DeskTopGridViewBaseAdapter extends BaseAdapter {
     }
 
     private void getIconSize(Holder holder) {
-        int size = sharedPreferences.getInt("icon_size", 45);
+        int size = Integer.valueOf(sharedPreferences.getString("icon_size", "45"));
         ViewGroup.LayoutParams params = holder.ico.getLayoutParams();
         params.height = size;
         params.width = size;

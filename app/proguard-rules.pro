@@ -19,3 +19,7 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# 忽略 javax.annotation 包中找不到类的警告 (Jsoup 等库引入)
+-dontwarn javax.annotation.**
+-dontwarn org.jsoup.**
