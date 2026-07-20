@@ -6,6 +6,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.database.sqlite.SQLiteDatabase;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -25,6 +26,7 @@ import com.etang.mt_launcher.launcher.settings.view.SettingRowCallback;
 import com.etang.mt_launcher.launcher.settings.view.SettingRowView;
 import com.etang.mt_launcher.tool.mtcore.MTCore;
 import com.etang.mt_launcher.tool.mtcore.dialog.UnInstallDialog;
+import com.etang.mt_launcher.tool.floating.FloatingButtonService;
 import com.etang.mt_launcher.tool.sql.MyDataBaseHelper;
 
 import java.util.ArrayList;
@@ -422,10 +424,72 @@ public class SettingActivity extends Activity {
 
     // ════════════ TOGGLE 回调(Task 12 实现) ════════════
 
-    private void onFullWindowsToggled(boolean checked) { /* Task 12 */ }
-    private void onHideBarToggled(boolean checked)     { /* Task 12 */ }
-    private void onFloatingToggled(boolean checked)    { /* Task 12 */ }
-    private void onOfflineToggled(boolean checked)     { /* Task 12 */ }
+    /**
+     * 通用 String 类型开关写入(setting_ico_hind / offline / setting_full_windows
+     * 都是 String "true"/"false")。
+     * 注意:floating_button 是 Boolean,走单独方法 onFloatingToggled。
+     */
+    private void applyStringToggle(String key, boolean checked, Runnable applyEffect) {
+        spInfo.edit().putString(key, checked ? "true" : "false").apply();
+        applyEffect.run();
+        MTCore.showToast(SettingActivity.this,
+                getString(R.string.setting_toast_need_reboot), true);
+    }
+
+    private void onFullWindowsToggled(boolean checked) {
+        applyStringToggle(SettingsCatalog.KEY_FULL_WINDOWS, checked, new Runnable() {
+            @Override public void run() {
+                MainActivity.check_view_hind(SettingActivity.this, spInfo);
+            }
+        });
+    }
+
+    private void onHideBarToggled(boolean checked) {
+        applyStringToggle(SettingsCatalog.KEY_HIND_ICO, checked, new Runnable() {
+            @Override public void run() {
+                MainActivity.check_view_hind(SettingActivity.this, spInfo);
+            }
+        });
+    }
+
+    private void onOfflineToggled(boolean checked) {
+        applyStringToggle(SettingsCatalog.KEY_OFFLINE, checked, new Runnable() {
+            @Override public void run() {
+                MainActivity.check_offline_mode(SettingActivity.this, spInfo);
+            }
+        });
+    }
+
+    /**
+     * 悬浮按钮:floating_button 是 Boolean 类型(与其他开关不同),
+     * 且需要悬浮窗权限(SDK>=M 检查 canDrawOverlays)。
+     */
+    private void onFloatingToggled(boolean checked) {
+        if (checked) {
+            // 检查悬浮窗权限
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
+                    && !android.provider.Settings.canDrawOverlays(SettingActivity.this)) {
+                MTCore.showToast(SettingActivity.this,
+                        getString(R.string.setting_toast_floating_no_perm), true);
+                // 还原 CheckBox 状态
+                updateToggleRow(SettingsCatalog.ID_FLOATING, false);
+                Intent intent = new Intent(
+                        android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                        android.net.Uri.parse("package:" + getPackageName()));
+                startActivity(intent);
+                return;
+            }
+            startService(new Intent(SettingActivity.this, FloatingButtonService.class));
+            spInfo.edit().putBoolean(SettingsCatalog.KEY_FLOATING, true).apply();
+            MTCore.showToast(SettingActivity.this,
+                    getString(R.string.setting_toast_floating_on), true);
+        } else {
+            stopService(new Intent(SettingActivity.this, FloatingButtonService.class));
+            spInfo.edit().putBoolean(SettingsCatalog.KEY_FLOATING, false).apply();
+            MTCore.showToast(SettingActivity.this,
+                    getString(R.string.setting_toast_floating_off), true);
+        }
+    }
 
     @Override
     public void finish() {
