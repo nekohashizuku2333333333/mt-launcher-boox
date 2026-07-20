@@ -54,9 +54,12 @@ public class SettingRowView extends LinearLayout {
         checkBox = findViewById(R.id.sr_check);
 
         // CheckBox 状态变化监听:不抑制时回调 Activity
-        checkBox.setOnCheckedChangeListener(new CheckBox.OnCheckedChangeListener() {
+        // 注意:CheckBox 继承自 CompoundButton,setOnCheckedChangeListener
+        // 期望的是 CompoundButton.OnCheckedChangeListener,方法签名也是
+        // onCheckedChanged(CompoundButton, boolean)。
+        checkBox.setOnCheckedChangeListener(new android.widget.CompoundButton.OnCheckedChangeListener() {
             @Override
-            public void onCheckedChanged(CheckBox buttonView, boolean isChecked) {
+            public void onCheckedChanged(android.widget.CompoundButton buttonView, boolean isChecked) {
                 if (!suppressCheckEvent && checkListener != null) {
                     checkListener.onChange(isChecked);
                 }
