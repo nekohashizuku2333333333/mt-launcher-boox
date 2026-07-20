@@ -1,14 +1,20 @@
 package com.etang.mt_launcher.launcher.settings;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.database.sqlite.SQLiteDatabase;
 import android.os.Bundle;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
+import android.widget.Button;
+import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.RadioButton;
 import android.widget.TextView;
 
 import com.etang.mt_launcher.R;
@@ -18,6 +24,7 @@ import com.etang.mt_launcher.launcher.settings.textsizesetting.TextSizeSetting;
 import com.etang.mt_launcher.launcher.settings.view.SettingRowCallback;
 import com.etang.mt_launcher.launcher.settings.view.SettingRowView;
 import com.etang.mt_launcher.tool.mtcore.MTCore;
+import com.etang.mt_launcher.tool.sql.MyDataBaseHelper;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -35,6 +42,9 @@ public class SettingActivity extends Activity {
     private SharedPreferences spInfo;
 
     private LinearLayout listContainer;
+    /** 顶部文案用的 SQLite 句柄(沿用原代码,懒初始化)。 */
+    private MyDataBaseHelper dbHelper;
+    private SQLiteDatabase db;
     /** 所有 NAV 行,用于 onResume 时刷新当前值摘要。 */
     private List<NavRowBinding> navRows = new ArrayList<NavRowBinding>();
 
@@ -58,6 +68,8 @@ public class SettingActivity extends Activity {
         setContentView(R.layout.activity_setting_new);
 
         spInfo = getSharedPreferences(SettingsCatalog.SP_INFO, MODE_PRIVATE);
+        dbHelper = new MyDataBaseHelper(getApplicationContext(), "info.db", null, 2);
+        db = dbHelper.getWritableDatabase();
 
         bindToolbar();
         renderSettings();
@@ -334,7 +346,44 @@ public class SettingActivity extends Activity {
     // ════════════ NAV/ACTION 回调(Task 10/11 实现) ════════════
 
     private void openTopTextDialog() {
-        // Task 10 实现
+        final AlertDialog builder = new AlertDialog.Builder(SettingActivity.this).create();
+        android.view.View view = LayoutInflater.from(SettingActivity.this)
+                .inflate(R.layout.dialog_name_show, null, false);
+        builder.setView(view);
+        final EditText etName = (EditText) view.findViewById(R.id.et_title_name);
+        final RadioButton ra0 = (RadioButton) view.findViewById(R.id.radio0);
+        final RadioButton ra1 = (RadioButton) view.findViewById(R.id.radio1);
+        final RadioButton ra2 = (RadioButton) view.findViewById(R.id.radio2);
+        final RadioButton ra3 = (RadioButton) view.findViewById(R.id.radio3);
+        final Button btnCon = (Button) view.findViewById(R.id.btn_dialog_rename_con);
+        final Button btnCls = (Button) view.findViewById(R.id.btn_dialog_rename_cls);
+
+        btnCls.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { builder.dismiss(); }
+        });
+        btnCon.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                boolean anyRadio = ra0.isChecked() || ra1.isChecked()
+                        || ra2.isChecked() || ra3.isChecked();
+                if (etName.getText().toString().isEmpty() && !anyRadio) {
+                    db.execSQL("update name set username = ?", new String[]{""});
+                } else if (anyRadio) {
+                    String picked = ra0.isChecked() ? ra0.getText().toString()
+                            : ra1.isChecked() ? ra1.getText().toString()
+                            : ra2.isChecked() ? ra2.getText().toString()
+                            : ra3.getText().toString();
+                    db.execSQL("update name set username = ?",
+                            new String[]{picked + getString(R.string.name_ebook)});
+                } else {
+                    db.execSQL("update name set username = ?",
+                            new String[]{etName.getText().toString()});
+                }
+                builder.dismiss();
+                MainActivity.rember_name(SettingActivity.this);
+            }
+        });
+        builder.show();
     }
 
     private void confirmRestart() {
