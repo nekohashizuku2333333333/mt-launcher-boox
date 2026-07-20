@@ -19,7 +19,7 @@ import androidx.annotation.RequiresApi;
 import com.bumptech.glide.Glide;
 import com.etang.mt_launcher.R;
 import com.etang.mt_launcher.tool.beans.Bean_AppInfo;
-import com.etang.mt_launcher.tool.mtcore.savearrayutil.SaveArrayImageUtil;
+import com.etang.mt_launcher.tool.mtcore.savearrayutil.SaveArrayListUtil;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -38,7 +38,7 @@ public class DeskTopGridViewBaseAdapter extends BaseAdapter {
         this.context = context;
         this.sharedPreferences = context.getSharedPreferences("info", context.MODE_PRIVATE);
         this.appListStatePrefs = context.getSharedPreferences("info_app_list_state", context.MODE_PRIVATE);
-        this.searchArrayList = SaveArrayImageUtil.getSearchArrayList(context);
+        this.searchArrayList = SaveArrayListUtil.getSearchArrayList(context, "SearchImageUriList");
     }
 
     @Override
@@ -90,6 +90,17 @@ public class DeskTopGridViewBaseAdapter extends BaseAdapter {
     }
 
     private void getIconSize(Holder holder) {
+        // Migration: if icon_size was stored as a String (old version), convert to int
+        Object iconSizeValue = sharedPreferences.getAll().get("icon_size");
+        if (iconSizeValue instanceof String) {
+            int sizeVal = 45;
+            try {
+                sizeVal = Integer.valueOf((String) iconSizeValue);
+            } catch (NumberFormatException e) {
+                sizeVal = 45;
+            }
+            sharedPreferences.edit().putInt("icon_size", sizeVal).commit();
+        }
         int size = sharedPreferences.getInt("icon_size", 45);
         ViewGroup.LayoutParams params = holder.ico.getLayoutParams();
         params.height = size;

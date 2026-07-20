@@ -16,7 +16,7 @@ import com.etang.mt_launcher.R;
 /**
  * @Package: com.etang.nt_launcher.launcher.settings.uirefresh
  * @ClassName: UireFreshActivity
- * @Description: “界面刷新”设置
+ * @Description: "界面刷新"设置
  * @CreateDate: 2021/3/19 8:16
  * @UpdateDate: 2021/5/29 21:52
  */

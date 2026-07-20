@@ -73,4 +73,16 @@
     <string name="inback_title">TextView</string>
     <string name="inback_button">Button</string>
     <string name="setting_textsize_time_hour">时间大小（小时）</string>
+
+    <!-- アプリ検索 -->
+    <string name="search_hint">アプリを検索</string>
+    <string name="no_search_result">アプリが見つかりません</string>
+
+    <!-- フローティングボタン -->
+    <string name="setting_floating_button">フローティングボタン（戻る/ホーム）</string>
+    <string name="floating_perm_tip">フローティングウィンドウの権限が必要です</string>
+    <string name="accessibility_perm_tip">戻るボタンにはユーザー補助サービスが必要です。設定→ユーザー補助で有効にしてください</string>
+    <string name="accessibility_description">フローティング戻るボタン機能を提供します。画面内容は読み取りません。</string>
+    <string name="btn_back">戻る</string>
+    <string name="btn_home">ホーム</string>
 </resources>

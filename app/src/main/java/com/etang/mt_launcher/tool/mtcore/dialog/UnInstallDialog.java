@@ -23,7 +23,6 @@ import com.etang.mt_launcher.launcher.settings.about.AboutActivity;
 import com.etang.mt_launcher.launcher.settings.uirefresh.UireFreshActivity;
 import com.etang.mt_launcher.launcher.settings.weather.WeatherActivity;
 import com.etang.mt_launcher.tool.beans.Bean_AppInfo;
-import com.etang.mt_launcher.tool.mtcore.savearrayutil.SaveArrayImageUtil;
 import com.etang.mt_launcher.tool.mtcore.savearrayutil.SaveArrayListUtil;
 import com.etang.mt_launcher.tool.mtcore.MTCore;
 
@@ -70,16 +69,16 @@ public class UnInstallDialog {
                             intent.putExtra("type", "110");
                             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                             context.startActivity(intent);
-                        } else if (beanAppInfos.get(position).getPackageName().equals(context.getPackageName() + ".weather")) {//点击了“天气”
+                        } else if (beanAppInfos.get(position).getPackageName().equals(context.getPackageName() + ".weather")) {//点击了"天气"
                             intent = new Intent(context, WeatherActivity.class);
                             context.startActivity(intent);
-                        } else if (beanAppInfos.get(position).getPackageName().equals(context.getPackageName() + ".systemupdate")) {//点击了“检查更新”
+                        } else if (beanAppInfos.get(position).getPackageName().equals(context.getPackageName() + ".systemupdate")) {//点击了"检查更新"
                             intent = new Intent(context, AboutActivity.class);
                             context.startActivity(intent);
-                        } else if (beanAppInfos.get(position).getPackageName().equals(context.getPackageName() + ".launchersetting")) {//点击了“桌面设置”
+                        } else if (beanAppInfos.get(position).getPackageName().equals(context.getPackageName() + ".launchersetting")) {//点击了"桌面设置"
                             intent = new Intent(context, SettingActivity.class);
                             context.startActivity(intent);
-                        } else if (beanAppInfos.get(position).getPackageName().equals(context.getPackageName() + ".uirefresh")) {//点击了“刷新屏幕”
+                        } else if (beanAppInfos.get(position).getPackageName().equals(context.getPackageName() + ".uirefresh")) {//点击了"刷新屏幕"
                             String s = Build.BRAND;
                             if (s.equals("Allwinner")) {
                                 Intent intent_refresh = new Intent("android.eink.force.refresh");
@@ -87,7 +86,7 @@ public class UnInstallDialog {
                             } else {
                                 context.startActivity(new Intent(context, UireFreshActivity.class));
                             }
-                        } else if (beanAppInfos.get(position).getPackageName().equals(context.getPackageName() + ".systemclean")) {//点击了“清理”
+                        } else if (beanAppInfos.get(position).getPackageName().equals(context.getPackageName() + ".systemclean")) {//点击了"清理"
                             String s_clean = Build.BRAND;
                             if (s_clean.equals("Allwinner")) {
                                 //唤醒广播
@@ -95,7 +94,7 @@ public class UnInstallDialog {
                                 context.sendBroadcast(intent_clear);
                             }
                         } else {//出现异常
-                            MTCore.ErrorDialog(context, "启动APP时出现“Intent”相关的异常", TAG);
+                            MTCore.ErrorDialog(context, "启动APP时出现'Intent'相关的异常", TAG);
                         }
                     } catch (Exception e) {
                         MTCore.ErrorDialog(context, e.toString(), TAG);
@@ -217,9 +216,9 @@ public class UnInstallDialog {
                         MTCore.showToast(context, "请输入文件名", true);
                     } else {
                         ArrayList<String> arrayList = new ArrayList<>();
-                        arrayList = SaveArrayImageUtil.getSearchArrayList(context);
+                        arrayList = SaveArrayListUtil.getSearchArrayList(context, "SearchImageUriList");
                         arrayList.add(MainActivity.string_app_info + "-" + et_load_ico_uri.getText().toString());
-                        SaveArrayImageUtil.saveArrayList(context, arrayList, "1");
+                        SaveArrayListUtil.saveArrayList(context, arrayList, "1", "SearchImageUriList");
                     }
                 }
             });
@@ -227,7 +226,7 @@ public class UnInstallDialog {
                 @Override
                 public void onClick(DialogInterface dialog, int which) {
                     ArrayList<String> arrayList = new ArrayList<>();
-                    arrayList = SaveArrayImageUtil.getSearchArrayList(context);
+                    arrayList = SaveArrayListUtil.getSearchArrayList(context, "SearchImageUriList");
                     for (int i = 1; i < arrayList.size(); i++) {
                         String str = arrayList.get(i);
                         String[] all = str.split("-");
@@ -236,7 +235,7 @@ public class UnInstallDialog {
                             continue;
                         }
                     }
-                    SaveArrayImageUtil.saveArrayList(context, arrayList, "1");
+                    SaveArrayListUtil.saveArrayList(context, arrayList, "1", "SearchImageUriList");
                 }
             });
             builder.setNegativeButton("取消", null);

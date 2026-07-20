@@ -5,6 +5,7 @@ import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.database.sqlite.SQLiteDatabase;
+import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -36,7 +37,7 @@ import com.etang.mt_launcher.tool.sql.MyDataBaseHelper;
 /**
  * @Package: com.etang.nt_launcher.launcher.settings
  * @ClassName: SettingActivity
- * @Description: “设置”界面
+ * @Description: "设置"界面
  * @CreateDate: 2021/3/19 8:16
  * @UpdateDate: 2021/5/29 21:52
  */
@@ -48,7 +49,7 @@ public class SettingActivity extends Activity {
     // 隐藏APP设置、签名设置、卸载桌面设置
     LinearLayout lv_back, lv_restart_setting, lv_inforeback_activity, lv_textsize_setting, lv_applist_setting, lv_about_activity, lv_desktop_setting, lv_hindapp_setting, lv_name_setting, lv_uninstall_setting;
     //复选框，隐藏设置图标（底栏）、离线模式、老年模式
-    private CheckBox cb_full_windows_show, cb_hind_setting_ico, cb_setting_offlinemode, cb_setting_oldmanmode;
+    private CheckBox cb_full_windows_show, cb_hind_setting_ico, cb_setting_offlinemode, cb_setting_oldmanmode, cb_floating_button;
     //数据库
     private MyDataBaseHelper dbHelper_name_sql;
     private SQLiteDatabase db;
@@ -133,7 +134,7 @@ public class SettingActivity extends Activity {
                 overridePendingTransition(0, 0);
             }
         });
-        //卸载“奶糖桌面”
+        //卸载"奶糖桌面"
         lv_uninstall_setting.setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -144,7 +145,12 @@ public class SettingActivity extends Activity {
         lv_restart_setting.setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View v) {
-                System.exit(0);
+                // 安全重启：使用Intent重建Activity而非暴力终止VM
+                Intent restartIntent = new Intent(SettingActivity.this, MainActivity.class);
+                restartIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(restartIntent);
+                finishAffinity();
+                android.os.Process.killProcess(android.os.Process.myPid());
             }
         });
         //昵称设置
@@ -204,7 +210,7 @@ public class SettingActivity extends Activity {
                     SharedPreferences.Editor editor = getSharedPreferences("info", MODE_PRIVATE).edit();
                     editor.putString("setting_full_windows", "true");//日期文本大小
                     editor.apply();
-                    MTCore.showToast(SettingActivity.this, "有时需要重启设备以应用更改，请使用“重载梅糖桌面”功能", true);
+                    MTCore.showToast(SettingActivity.this, "有时需要重启设备以应用更改，请使用'重载梅糖桌面'功能", true);
                     SharedPreferences sharedPreferences = getSharedPreferences("info", MODE_PRIVATE);
                     MainActivity.check_view_hind(SettingActivity.this, sharedPreferences);
                 } else {
@@ -212,7 +218,7 @@ public class SettingActivity extends Activity {
                     SharedPreferences.Editor editor = getSharedPreferences("info", MODE_PRIVATE).edit();
                     editor.putString("setting_full_windows", "false");//日期文本大小
                     editor.apply();
-                    MTCore.showToast(SettingActivity.this, "有时需要重启设备以应用更改，请使用“重载梅糖桌面”功能", true);
+                    MTCore.showToast(SettingActivity.this, "有时需要重启设备以应用更改，请使用'重载梅糖桌面'功能", true);
                     SharedPreferences sharedPreferences = getSharedPreferences("info", MODE_PRIVATE);
                     MainActivity.check_view_hind(SettingActivity.this, sharedPreferences);
                 }
@@ -225,19 +231,17 @@ public class SettingActivity extends Activity {
             @Override
             public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
                 if (isChecked) {
-                    cb_setting_offlinemode.setChecked(true);
                     SharedPreferences.Editor editor = getSharedPreferences("info", MODE_PRIVATE).edit();
                     editor.putString("oldman", "true");//日期文本大小
                     editor.apply();
-                    MTCore.showToast(SettingActivity.this, "有时需要重启设备以应用更改，请使用“重载梅糖桌面”功能", true);
+                    MTCore.showToast(SettingActivity.this, "有时需要重启设备以应用更改，请使用\"重载梅糖桌面\"功能", true);
                     SharedPreferences sharedPreferences = getSharedPreferences("info", MODE_PRIVATE);
                     MainActivity.check_oldman_mode(SettingActivity.this, sharedPreferences);
                 } else {
-                    cb_setting_offlinemode.setChecked(false);
                     SharedPreferences.Editor editor = getSharedPreferences("info", MODE_PRIVATE).edit();
                     editor.putString("oldman", "false");//日期文本大小
                     editor.apply();
-                    MTCore.showToast(SettingActivity.this, "有时需要重启设备以应用更改，请使用“重载梅糖桌面”功能", true);
+                    MTCore.showToast(SettingActivity.this, "有时需要重启设备以应用更改，请使用\"重载梅糖桌面\"功能", true);
                     SharedPreferences sharedPreferences = getSharedPreferences("info", MODE_PRIVATE);
                     MainActivity.check_oldman_mode(SettingActivity.this, sharedPreferences);
                 }
@@ -251,14 +255,14 @@ public class SettingActivity extends Activity {
                     SharedPreferences.Editor editor = getSharedPreferences("info", MODE_PRIVATE).edit();
                     editor.putString("setting_ico_hind", "true");//日期文本大小
                     editor.apply();
-                    MTCore.showToast(SettingActivity.this, "有时需要重启设备以应用更改，请使用“重载梅糖桌面”功能，长按桌面中的“小时”可以打开设置", true);
+                    MTCore.showToast(SettingActivity.this, "有时需要重启设备以应用更改，请使用'重载梅糖桌面'功能，长按桌面中的'小时'可以打开设置", true);
                     SharedPreferences sharedPreferences = getSharedPreferences("info", MODE_PRIVATE);
                     MainActivity.check_view_hind(SettingActivity.this, sharedPreferences);
                 } else {
                     SharedPreferences.Editor editor = getSharedPreferences("info", MODE_PRIVATE).edit();
                     editor.putString("setting_ico_hind", "false");//日期文本大小
                     editor.apply();
-                    MTCore.showToast(SettingActivity.this, "有时需要重启设备以应用更改，请使用“重载梅糖桌面”功能，长按桌面中的“小时”可以打开设置", true);
+                    MTCore.showToast(SettingActivity.this, "有时需要重启设备以应用更改，请使用'重载梅糖桌面'功能，长按桌面中的'小时'可以打开设置", true);
                     SharedPreferences sharedPreferences = getSharedPreferences("info", MODE_PRIVATE);
                     MainActivity.check_view_hind(SettingActivity.this, sharedPreferences);
                 }
@@ -269,21 +273,46 @@ public class SettingActivity extends Activity {
             @Override
             public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
                 if (isChecked) {
-                    cb_setting_oldmanmode.setChecked(true);
                     SharedPreferences.Editor editor = getSharedPreferences("info", MODE_PRIVATE).edit();
                     editor.putString("offline", "true");//日期文本大小
                     editor.apply();
-                    MTCore.showToast(SettingActivity.this, "有时需要重启设备以应用更改，请使用“重载梅糖桌面”功能", true);
+                    MTCore.showToast(SettingActivity.this, "有时需要重启设备以应用更改，请使用\"重载梅糖桌面\"功能", true);
                     SharedPreferences sharedPreferences = getSharedPreferences("info", MODE_PRIVATE);
                     MainActivity.check_offline_mode(SettingActivity.this, sharedPreferences);
                 } else {
-                    cb_setting_oldmanmode.setChecked(false);
                     SharedPreferences.Editor editor = getSharedPreferences("info", MODE_PRIVATE).edit();
                     editor.putString("offline", "false");//日期文本大小
                     editor.apply();
-                    MTCore.showToast(SettingActivity.this, "有时需要重启设备以应用更改，请使用“重载梅糖桌面”功能", true);
+                    MTCore.showToast(SettingActivity.this, "有时需要重启设备以应用更改，请使用\"重载梅糖桌面\"功能", true);
                     SharedPreferences sharedPreferences = getSharedPreferences("info", MODE_PRIVATE);
                     MainActivity.check_offline_mode(SettingActivity.this, sharedPreferences);
+                }
+            }
+        });
+        // 悬浮按钮开关
+        boolean floatingEnabled = getSharedPreferences("info", MODE_PRIVATE).getBoolean("floating_button", false);
+        cb_floating_button.setChecked(floatingEnabled);
+        cb_floating_button.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                if (isChecked) {
+                    // 检查悬浮窗权限
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !android.provider.Settings.canDrawOverlays(SettingActivity.this)) {
+                        MTCore.showToast(SettingActivity.this, "请授予悬浮窗权限后重新开启", true);
+                        cb_floating_button.setChecked(false);
+                        Intent intent = new Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                android.net.Uri.parse("package:" + getPackageName()));
+                        startActivity(intent);
+                        return;
+                    }
+                    // 开启悬浮服务
+                    startService(new Intent(SettingActivity.this, com.etang.mt_launcher.tool.floating.FloatingButtonService.class));
+                    getSharedPreferences("info", MODE_PRIVATE).edit().putBoolean("floating_button", true).apply();
+                    MTCore.showToast(SettingActivity.this, "悬浮按钮已开启", true);
+                } else {
+                    stopService(new Intent(SettingActivity.this, com.etang.mt_launcher.tool.floating.FloatingButtonService.class));
+                    getSharedPreferences("info", MODE_PRIVATE).edit().putBoolean("floating_button", false).apply();
+                    MTCore.showToast(SettingActivity.this, "悬浮按钮已关闭", true);
                 }
             }
         });
@@ -382,6 +411,8 @@ public class SettingActivity extends Activity {
         lv_desktop_setting = (LinearLayout) findViewById(R.id.lv_desktop_setting);
         lv_about_activity = (LinearLayout) findViewById(R.id.lv_about_activity);
         lv_applist_setting = (LinearLayout) findViewById(R.id.lv_applist_setting);
+        // 悬浮按钮开关
+        cb_floating_button = (CheckBox) findViewById(R.id.cb_floating_button);
         //数据库
         dbHelper_name_sql = new MyDataBaseHelper(getApplicationContext(), "info.db", null, 2);
         db = dbHelper_name_sql.getWritableDatabase();

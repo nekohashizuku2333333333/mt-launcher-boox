@@ -22,7 +22,7 @@ import com.etang.mt_launcher.tool.mtcore.toast.DiyToast;
 /**
  * @Package: com.etang.nt_launcher.launcher.settings.weather
  * @ClassName: WeatherActivity
- * @Description: “天气”设置
+ * @Description: "天气"设置
  * @CreateDate: 2021/3/19 8:16
  * @UpdateDate: 2021/5/29 21:52
  */

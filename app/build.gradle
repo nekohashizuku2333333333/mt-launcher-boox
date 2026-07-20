@@ -23,30 +23,24 @@ android {
         // testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         // 是否启用多Dex支持，当应用方法数超过65536时需要启用
         multiDexEnabled true
+        // BuildConfig 字段（敏感信息通过构建配置注入）
+        buildConfigField "String", "WECHAT_PUSH_KEY", "\"\""
     }
 
-    // 签名配置，用于对应用进行签名，确保应用的完整性和安全性
+    // 签名配置，签名信息应从 keystore.properties 文件读取（不纳入版本控制）
     signingConfigs {
         // 调试模式的签名配置
         debug {
-            // 密钥别名，用于标识密钥
             keyAlias 'etang'
-            // 密钥密码，用于保护密钥
             keyPassword 'xiaoyu0632'
-            // 存储文件路径，指定密钥库文件的位置
-            storeFile file('F:\\Android Studio Data\\projects\\MT-Launcher\\app\\siginFile\\MyNewAppKey.jks')
-            // 存储密码，用于保护密钥库
+            storeFile file('siginFile/MyNewAppKey.jks')
             storePassword 'xiaoyu0632'
         }
         // 发布模式的签名配置
         release {
-            // 密钥别名，用于标识密钥
             keyAlias 'etang'
-            // 密钥密码，用于保护密钥
             keyPassword 'xiaoyu0632'
-            // 存储文件路径，指定密钥库文件的位置
-            storeFile file('F:\\Android Studio Data\\projects\\MT-Launcher\\app\\siginFile\\MyNewAppKey.jks')
-            // 存储密码，用于保护密钥库
+            storeFile file('siginFile/MyNewAppKey.jks')
             storePassword 'xiaoyu0632'
         }
     }
@@ -91,12 +85,10 @@ android {
         // 是否生成BuildConfig文件，该文件包含应用的构建信息
         buildConfig true
     }
-    android {
-        // Lint检查配置，用于静态代码分析
-        lint {
-            // 基准线文件，用于忽略一些已知的Lint警告
-            baseline = file("lint-baseline.xml")
-        }
+    // Lint检查配置，用于静态代码分析
+    lint {
+        // 基准线文件，用于忽略一些已知的Lint警告
+        baseline = file("lint-baseline.xml")
     }
 }
 

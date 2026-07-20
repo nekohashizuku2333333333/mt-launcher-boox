@@ -30,7 +30,7 @@ import java.util.Locale;
 /**
  * @Package: com.etang.nt_launcher.launcher.welecome
  * @ClassName: ChoseFragment
- * @Description: “欢迎界面”选择语言碎片
+ * @Description: "欢迎界面"选择语言碎片
  * @CreateDate: 2021/3/19 8:16
  * @UpdateDate: 2021/5/29 21:52
  */
@@ -85,7 +85,7 @@ public class ChoseFragment extends Fragment {
         btn_welecome_for_kindle.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                MTCore.showToast(getActivity(),"请使用其他设备扫码查看，或点击“打开链接”",true);
+                MTCore.showToast(getActivity(),"请使用其他设备扫码查看，或点击'打开链接'",true);
                 ShowImgDialog.show_dialog(getActivity(),"kindle");
             }
         });
@@ -93,7 +93,7 @@ public class ChoseFragment extends Fragment {
         btn_welecome_for_moan.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                MTCore.showToast(getActivity(),"请使用其他设备扫码查看，或点击“打开链接”",true);
+                MTCore.showToast(getActivity(),"请使用其他设备扫码查看，或点击'打开链接'",true);
                 ShowImgDialog.show_dialog(getActivity(),"moan");
             }
         });
@@ -160,45 +160,21 @@ public class ChoseFragment extends Fragment {
      * 检查已存储语言
      */
     private void CheckLanguage() {
-        new Thread(new Runnable() {
-            @Override
-            public void run() {
-                switch (sharedPreferences.getString("language", null)) {
-                    case "0":
-                        getActivity().runOnUiThread(new Runnable() {
-                            @Override
-                            public void run() {
-                                ra_welecome_auto.setChecked(true);
-                            }
-                        });
-                        break;
-                    case "1":
-                        getActivity().runOnUiThread(new Runnable() {
-                            @Override
-                            public void run() {
-                                ra_welecome_cn.setChecked(true);
-                            }
-                        });
-                        break;
-                    case "2":
-                        getActivity().runOnUiThread(new Runnable() {
-                            @Override
-                            public void run() {
-                                ra_welecome_en.setChecked(true);
-                            }
-                        });
-                        break;
-                    case "3":
-                        getActivity().runOnUiThread(new Runnable() {
-                            @Override
-                            public void run() {
-                                ra_welecome_jp.setChecked(true);
-                            }
-                        });
-                        break;
-                }
-            }
-        }).start();
+        // SharedPreferences读取是同步且极快的，无需开启新线程
+        switch (sharedPreferences.getString("language", null)) {
+            case "0":
+                ra_welecome_auto.setChecked(true);
+                break;
+            case "1":
+                ra_welecome_cn.setChecked(true);
+                break;
+            case "2":
+                ra_welecome_en.setChecked(true);
+                break;
+            case "3":
+                ra_welecome_jp.setChecked(true);
+                break;
+        }
     }
 
     /**
@@ -208,14 +184,15 @@ public class ChoseFragment extends Fragment {
      * @param sharedPreferences
      */
     @RequiresApi(api = Build.VERSION_CODES.JELLY_BEAN_MR1)
+    @SuppressWarnings("deprecation")
     private void check_Language(Context context, SharedPreferences sharedPreferences) {
         int language = 0;
         try {
             //读取SharedPreferences数据，默认选中第一项
             language = Integer.valueOf(sharedPreferences.getString("language", null));
         } catch (Exception e) {
-            sharedPreferences.edit().putString("language", "0");
-            check_Language(context, sharedPreferences);
+            sharedPreferences.edit().putString("language", "0").apply();
+            language = 0;
         }
         //根据读取到的数据，进行设置
         Resources resources = getResources();

@@ -19,7 +19,6 @@ import com.etang.mt_launcher.tool.mtcore.dialog.NewUserDialog;
 import com.etang.mt_launcher.tool.mtcore.getinfo.GetSystemInfo;
 import com.etang.mt_launcher.tool.mtcore.permission.SavePermission;
 import com.etang.mt_launcher.tool.mtcore.toast.DiyToast;
-import com.etang.mt_launcher.tool.mtcore.toast.DiyToast_New;
 import com.etang.mt_launcher.tool.mtcore.update.CheckUpdateDialog;
 // _   _   _   _       ___       ___  ___   _____   _   _____       ___   __   _   _____
 //| | | | | | | |     /   |     /   |/   | | ____| | | |_   _|     /   | |  \ | | /  ___|
@@ -46,8 +45,8 @@ public class MTCore {
     public static String SERVER_WEB_URL_KEY = "yp.nyanon.online";
     //用于时间的计数器
     public static int i_for_weather = 0;
-    //微信推送KEY
-    public static String SERVER_WeChat_URL_KEY = "SCT42251T0LTbGyWytVR7OQqmFZaLlTNO";
+    //微信推送KEY（敏感信息，建议通过BuildConfig或服务端获取。留空则不启用微信推送）
+    public static String SERVER_WeChat_URL_KEY = BuildConfig.WECHAT_PUSH_KEY != null ? BuildConfig.WECHAT_PUSH_KEY : "";
     //微信推送URL
     public static String SERVER_WeChat_URL = "sctapi.ftqq.com";
     //继承Comtext
@@ -120,7 +119,7 @@ public class MTCore {
     public static void CheckUpdate_new(final String where) {
         CheckUpdateDialog update = new CheckUpdateDialog();
         if (MTCore.get_Now_AndroidVersion() == 19) {
-            showToast(mContext, "很抱歉，当前“梅糖桌面”对4.x版本支持并不完善，如出现报错和停止运行，请拍照或截图发送给：1097681347@qq.com", true);
+            showToast(mContext, "很抱歉，当前'梅糖桌面'对4.x版本支持并不完善，如出现报错和停止运行，请拍照或截图发送给：1097681347@qq.com", true);
             update.check_update(mContext, mActivity, where);
         } else {
             update.check_update(mContext, mActivity, where);
@@ -134,11 +133,13 @@ public class MTCore {
     }
 
     public static void showToast_new(String s, boolean long_or_short) {
+        // 安全保护：若mContext未初始化（非来自MainActivity的调用），忽略提示
+        if (mContext == null) return;
         DiyToast.show(mContext, s, long_or_short);
     }
 
     public static void showToast(Context context, String s, boolean long_or_short) {
-        DiyToast_New.show(context, s, long_or_short);
+        DiyToast.show(context, s, long_or_short);
     }
 
     public static void check_save_permission(Activity activity) {

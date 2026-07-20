@@ -34,7 +34,7 @@ import java.io.IOException;
 /**
  * @Package: com.etang.nt_launcher.launcher.settings.launcherimage
  * @ClassName: ChoseImagesActivity
- * @Description: “壁纸设置”界面
+ * @Description: "壁纸设置"界面
  * @CreateDate: 2021/3/19 8:15
  * @UpdateDate: 2021/5/29 21:52
  */

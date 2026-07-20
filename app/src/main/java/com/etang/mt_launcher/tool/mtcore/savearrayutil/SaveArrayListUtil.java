@@ -7,25 +7,34 @@ import java.util.ArrayList;
 
 /**
  * @Package: com.etang.nt_launcher.tool.savearrayutil
- * @ClassName: SaveArrayImageUtil
- * @Description: 用于保存ArrayList的SharedPreferences方法（列表）
+ * @ClassName: SaveArrayListUtil
+ * @Description: 用于保存ArrayList的SharedPreferences方法（通用版本，合并SaveArrayImageUtil）
  * @CreateDate: 2021/3/19 8:26
  * @UpdateDate: 2021/3/19 8:26
  */
 public class SaveArrayListUtil {
     //当前页面TAG
     private static String TAG = "SaveArrayListUtil";
+    // 默认SP文件名（兼容旧版SearchDataList）
+    private static final String DEFAULT_SP_NAME = "SearchDataList";
 
     /**
-     * 将arrayList的内容保存到sp里
+     * 将arrayList的内容保存到sp里（使用默认SP文件SearchDataList，兼容旧版）
      */
     public static void saveArrayList(Context context, ArrayList searchList, String content) {
-        //searchList里“无数据”
+        saveArrayList(context, searchList, content, DEFAULT_SP_NAME);
+    }
+
+    /**
+     * 将arrayList的内容保存到指定的sp文件里
+     */
+    public static void saveArrayList(Context context, ArrayList searchList, String content, String spName) {
+        //searchList里"无数据"
         if (searchList.size() == 0) {
             //直接存
             searchList.add(content + "");
         } else {
-            //searchList里“有数据”
+            //searchList里"有数据"
             //但不包含这条数据，直接在0的位置加上这条数据
             if (!searchList.contains(content)) {
                 searchList.add(0, content + "");
@@ -41,7 +50,7 @@ public class SaveArrayListUtil {
         }
         //定义SP.Editor和文件名称
         SharedPreferences.Editor editor = context.getSharedPreferences(
-                "SearchDataList", context.MODE_PRIVATE).edit();
+                spName, context.MODE_PRIVATE).edit();
         //将结果放入文件，关键是把集合大小放入，为了后面的取出判断大小。
         editor.putInt("searchNums", searchList.size());
         for (int i = 0; i < searchList.size(); i++) {
@@ -52,12 +61,19 @@ public class SaveArrayListUtil {
     }
 
     /**
-     * 读取sp里的数组
+     * 读取sp里的数组（使用默认SP文件SearchDataList，兼容旧版）
      */
     public static ArrayList<String> getSearchArrayList(Context context) {
+        return getSearchArrayList(context, DEFAULT_SP_NAME);
+    }
+
+    /**
+     * 读取指定sp文件里的数组
+     */
+    public static ArrayList<String> getSearchArrayList(Context context, String spName) {
         //先定位到文件
         SharedPreferences preferDataList = context.getSharedPreferences(
-                "SearchDataList", context.MODE_PRIVATE);
+                spName, context.MODE_PRIVATE);
         //定义一个集合等下返回结果
         ArrayList<String> list = new ArrayList<>();
         //刚才存的大小此时派上用场了

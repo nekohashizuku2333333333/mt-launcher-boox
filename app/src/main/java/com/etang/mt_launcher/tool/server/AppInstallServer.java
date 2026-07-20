@@ -5,6 +5,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.os.Build;
 import android.util.Log;
 
 import com.etang.mt_launcher.launcher.MainActivity;
@@ -45,7 +46,11 @@ public class AppInstallServer extends BroadcastReceiver {
     }
 
     public void register(Context context) {
-        context.registerReceiver(this, getIntentFilter());
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            context.registerReceiver(this, getIntentFilter(), Context.RECEIVER_NOT_EXPORTED);
+        } else {
+            context.registerReceiver(this, getIntentFilter());
+        }
     }
 
     public void unregister(Context context) {

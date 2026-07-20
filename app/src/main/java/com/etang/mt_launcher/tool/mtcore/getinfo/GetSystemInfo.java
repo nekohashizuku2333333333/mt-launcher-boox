@@ -6,7 +6,7 @@ public class GetSystemInfo {
     public String getinfo() {
         try {
             GetAppInfo getAppInfo = new GetAppInfo();
-            StringBuffer sb = new StringBuffer();
+            StringBuilder sb = new StringBuilder();
             String ln = "\r\n";
             sb.append("---主板：" + Build.BOARD);
             sb.append("%0D%0A%0D%0A");

@@ -12,3 +12,10 @@
 /captures
 .externalNativeBuild
 .cxx
+
+# Windows / 误生成文件
+nul
+
+# 本地截图(开发过程产物,不纳入版本控制)
+screen*.png
+screenshot*.png

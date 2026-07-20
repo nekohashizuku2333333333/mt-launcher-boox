@@ -15,7 +15,7 @@ import com.etang.mt_launcher.tool.mtcore.MTCore;
 /**
  * @Package: com.etang.nt_launcher.launcher.welecome
  * @ClassName: OneFragment
- * @Description: “欢迎界面”第一个碎片
+ * @Description: "欢迎界面"第一个碎片
  * @CreateDate: 2021/3/19 8:17
  * @UpdateDate: 2021/5/29 21:52
  */

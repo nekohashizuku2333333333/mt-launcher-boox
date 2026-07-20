@@ -34,7 +34,7 @@ import java.util.List;
 /**
  * @Package: com.etang.nt_launcher.launcher.welecome
  * @ClassName: WelecomeActivity
- * @Description: “欢迎界面”FragmentActivity
+ * @Description: "欢迎界面"FragmentActivity
  * @CreateDate: 2021/3/19 8:17
  * @UpdateDate: 2021/5/29 21:52
  */
@@ -177,7 +177,7 @@ public class WelecomeActivity extends FragmentActivity {
     private void show_dialog() {
         new AlertDialog.Builder(WelecomeActivity.this)
                 .setTitle("权限申请：")
-                .setMessage("梅糖桌面想要使用“本地存储权限”" + "\n" + "权限说明：用于存放缓存以及“更新功能”和“更换图标功能”")
+                .setMessage("梅糖桌面想要使用'本地存储权限'" + "\n" + "权限说明：用于存放缓存以及'更新功能'和'更换图标功能'")
                 .setPositiveButton("确定", new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {

@@ -21,7 +21,7 @@ import androidx.core.content.FileProvider;
 
 import com.etang.mt_launcher.BuildConfig;
 import com.etang.mt_launcher.tool.mtcore.MTCore;
-import com.etang.mt_launcher.tool.mtcore.permission.SavePermission_New;
+import com.etang.mt_launcher.tool.mtcore.permission.SavePermission;
 import com.etang.mt_launcher.tool.mtcore.ssl.SSL;
 
 import org.jsoup.Jsoup;
@@ -191,7 +191,7 @@ public class CheckUpdateDialog {
                 data.putString("weblink_state", "1");
                 msg_start.setData(data);
                 handler.sendMessage(msg_start);
-                String set_url = "http://yp.nyanon.online/data/User/admin/home/NaiYouApks/for%20web/Android/js/"
+                String set_url = "https://yp.nyanon.online/data/User/admin/home/NaiYouApks/for%20web/Android/js/"
                         + mContext.getPackageName() +
                         ".xml";
                 Log.i("----------", "run: " + set_url);
@@ -263,7 +263,7 @@ public class CheckUpdateDialog {
                 builder.show();
             }
         } else {
-            if (where == "about") {
+            if ("about".equals(where)) {
                 final AlertDialog.Builder builder = new AlertDialog.Builder(mContext);
                 builder.setCancelable(false);// 设置是否可以通过点击Back键取消
                 builder.setTitle("未发现更新");
@@ -403,7 +403,7 @@ public class CheckUpdateDialog {
                     AlertDialog.Builder builder = new AlertDialog.Builder(mContext);
                     builder.setCancelable(false);// 设置是否可以通过点击Back键取消
                     builder.setTitle("Install Update");
-                    builder.setMessage("请点击“确定”按钮进行安装，如果安装失败请前往 根目录/" + mContext.getPackageName() + "/ 目录下进行安装");
+                    builder.setMessage("请点击'确定'按钮进行安装，如果安装失败请前往 根目录/" + mContext.getPackageName() + "/ 目录下进行安装");
                     builder.setPositiveButton("确定", new DialogInterface.OnClickListener() {
                         @Override
                         public void onClick(DialogInterface dialog, int which) {
@@ -418,7 +418,7 @@ public class CheckUpdateDialog {
     };
 
     public static void installApk(String apkPath) {
-        SavePermission_New.check(mActivity);
+        SavePermission.checkWithDialog(mActivity);
         if (mContext == null || TextUtils.isEmpty(apkPath)) {
             return;
         }

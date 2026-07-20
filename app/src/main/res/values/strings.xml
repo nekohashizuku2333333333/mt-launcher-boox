@@ -122,4 +122,16 @@
     <string name="setting_imagesetting_name_clickthis_settingback" translatable="false">点此设置系统壁纸</string>
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment" translatable="false">Hello blank fragment</string>
+
+    <!-- ====== 应用搜索 ====== -->
+    <string name="search_hint">搜索应用</string>
+    <string name="no_search_result">未找到应用</string>
+
+    <!-- ====== 悬浮窗 ====== -->
+    <string name="setting_floating_button">悬浮按钮（返回/桌面）</string>
+    <string name="floating_perm_tip">需要悬浮窗权限，请在设置中开启</string>
+    <string name="accessibility_perm_tip">返回键需要开启无障碍服务，请到系统设置→无障碍中开启"梅糖桌面"</string>
+    <string name="accessibility_description">提供悬浮返回按钮功能。此服务不会读取您的屏幕内容，仅用于模拟系统返回键操作。</string>
+    <string name="btn_back">返回</string>
+    <string name="btn_home">桌面</string>
 </resources>

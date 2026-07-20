@@ -13,7 +13,7 @@ import com.etang.mt_launcher.tool.mtcore.MTCore;
 /**
  * @Package: com.etang.nt_launcher.tool.toast
  * @ClassName: DiyToast
- * @Description: 自定义的Toast
+ * @Description: 自定义的Toast（统一版本，合并DiyToast_New和DiyToast_New_2）
  * @CreateDate: 2021/3/19 8:27
  * @UpdateDate: 2021/3/19 8:27
  */
@@ -22,16 +22,14 @@ public class DiyToast {
     //当前页面TAG
     private static String TAG = "DiyToast";
 
-    public static void show(Context context, String s, boolean long_or_short) {
+    public static void show(Context context, String message, boolean isLong) {
         if (toast != null) {
             toast.cancel();
         }
-        if (long_or_short) {
-            toast = Toast.makeText(context, "MTCore_Message:" + s, Toast.LENGTH_LONG);
-        } else {
-            toast = Toast.makeText(context, "MTCore_Message:" + s, Toast.LENGTH_SHORT);
+        if (context == null || message == null) {
+            return; // 空值保护，避免崩溃
         }
-//        toast.setGravity(Gravity.BOTTOM, 0, 0);
+        toast = Toast.makeText(context, "MTCore_Message:" + message, isLong ? Toast.LENGTH_LONG : Toast.LENGTH_SHORT);
         toast.show();
     }
 }

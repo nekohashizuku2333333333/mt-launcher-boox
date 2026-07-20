@@ -21,8 +21,11 @@ import com.etang.mt_launcher.tool.mtcore.toast.DiyToast;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.Locale;
 
 public class MTLocker extends AppCompatActivity {
+    private static final SimpleDateFormat SDF_HOUR = new SimpleDateFormat("HH", Locale.US);
+    private static final SimpleDateFormat SDF_MIN = new SimpleDateFormat("mm", Locale.US);
     private Handler handler;
     private Runnable runnable;
     private ImageView iv_locker_xuanzhuan, iv_locker_setting;
@@ -90,19 +93,24 @@ public class MTLocker extends AppCompatActivity {
             @Override
             public void run() {
                 // TODO Auto-generated method stub
-                SimpleDateFormat simpleDateFormat_hour = new SimpleDateFormat(
-                        "HH");
-                SimpleDateFormat simpleDateFormat_min = new SimpleDateFormat(
-                        "mm");
-                SimpleDateFormat simpleDateFormat_date = new SimpleDateFormat(
-                        "yyyy/MM/dd");
-                String time = simpleDateFormat_hour.format(new Date()) + ":" + simpleDateFormat_min.format(new Date());
+                String time = SDF_HOUR.format(new Date()) + ":" + SDF_MIN.format(new Date());
                 tv_locker_nowtime.setText(time);
                 handler.postDelayed(runnable, 5000);
                 Log.e("LOCKER", "run: 锁屏界面获取时间运行中");
             }
         };
         handler.post(runnable);
+    }
+
+    /**
+     * Activity销毁时清理Handler回调，防止内存泄漏
+     */
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (handler != null && runnable != null) {
+            handler.removeCallbacks(runnable);
+        }
     }
 
     /**

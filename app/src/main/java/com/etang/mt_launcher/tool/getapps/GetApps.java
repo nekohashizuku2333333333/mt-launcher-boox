@@ -68,89 +68,38 @@ public class GetApps {
      * @param list    继承list
      */
     private static void add_diary(Context context, List<Bean_AppInfo> list) {
-        /**
-         * 添加“天气”
-         */
-        Bean_AppInfo mInfo_weather = new Bean_AppInfo();
-        mInfo_weather.setName(context.getString(R.string.app_desktopweather));
-        mInfo_weather.setPackageName(context.getPackageName() + ".weather");
-        Resources r_weather = context.getResources();
-        Bitmap bmp_weather = BitmapFactory.decodeResource(r_weather, R.drawable.ic_weather);
-        mInfo_weather.setIco(Bitmap.createBitmap(bmp_weather));
-        list.add(mInfo_weather);
-        /**
-         * 添加“桌面设置”
-         */
-        Bean_AppInfo mInfo_launchersetting = new Bean_AppInfo();
-        mInfo_launchersetting.setName(context.getString(R.string.app_desktopsetting));
-        mInfo_launchersetting.setPackageName(context.getPackageName() + ".launchersetting");
-        Resources r_launchersetting = context.getResources();
-        Bitmap bmp_launchersetting = BitmapFactory.decodeResource(r_launchersetting, R.drawable.ic_setting);
-        mInfo_launchersetting.setIco(Bitmap.createBitmap(bmp_launchersetting));
-        list.add(mInfo_launchersetting);
-//        /**
-//         * 如果设备是多看添加“一键清理”
-//         */
-//        String s_clean = Build.BRAND;
-//        if (s_clean.equals("Allwinner")) {
-//            AppInfo mInfo_systemclean = new AppInfo();
-//            mInfo_systemclean.setName("一键清理");
-//            mInfo_systemclean.setPackageName(context.getPackageName() + ".systemclean");
-//            Resources r_systemclean = context.getResources();
-//            Bitmap bmp_systemclean = BitmapFactory.decodeResource(r_systemclean, R.drawable.ic_clean);
-//            mInfo_systemclean.setIco(Bitmap.createBitmap(bmp_systemclean));
-//            list.add(mInfo_systemclean);
-//        }
-//        /**
-//         * \添加“检查更新”
-//         */
-        Bean_AppInfo mInfo_systemupdate = new Bean_AppInfo();
-        mInfo_systemupdate.setName(context.getString(R.string.app_desktopupdate));
-        mInfo_systemupdate.setPackageName(context.getPackageName() + ".systemupdate");
-        Resources r_systemupdate = context.getResources();
-        Bitmap bmp_systemupdate = BitmapFactory.decodeResource(r_systemupdate, R.drawable.ic_systemupdate);
-        mInfo_systemupdate.setIco(Bitmap.createBitmap(bmp_systemupdate));
-        list.add(mInfo_systemupdate);
-        /**
-         * \添加“刷新屏幕”
-         */
-        Bean_AppInfo mInfo_uirefresh = new Bean_AppInfo();
-        mInfo_uirefresh.setName(context.getString(R.string.app_desktopreforces));
-        mInfo_uirefresh.setPackageName(context.getPackageName() + ".uirefresh");
-        Resources r_uirefresh = context.getResources();
-        Bitmap bmp_uirefresh = BitmapFactory.decodeResource(r_uirefresh, R.drawable.ic_update);
-        mInfo_uirefresh.setIco(Bitmap.createBitmap(bmp_uirefresh));
-        list.add(mInfo_uirefresh);
-        /**
-         * \添加“使用记录”
-         */
-        Bean_AppInfo mInfo_appuserlogs = new Bean_AppInfo();
-        mInfo_appuserlogs.setName("使用记录");
-        mInfo_appuserlogs.setPackageName(context.getPackageName() + ".appuserlogs");
-        Resources r_mInfo_appuserlogs = context.getResources();
-        Bitmap bmp_appuserlogs = BitmapFactory.decodeResource(r_mInfo_appuserlogs, R.drawable.ic_appuserlogs);
-        mInfo_appuserlogs.setIco(Bitmap.createBitmap(bmp_appuserlogs));
-        list.add(mInfo_appuserlogs);
-        /**
-         * \添加“锁屏”
-         */
-        Bean_AppInfo mInfo_locker = new Bean_AppInfo();
-        mInfo_locker.setName("梅糖待机");
-        mInfo_locker.setPackageName(context.getPackageName() + ".locker");
-        Resources r_mInfo_locker = context.getResources();
-        Bitmap bmp_locker = BitmapFactory.decodeResource(r_mInfo_locker, R.drawable.ic_mtlocker);
-        mInfo_locker.setIco(Bitmap.createBitmap(bmp_locker));
-        list.add(mInfo_locker);
-//        /**
-//         * \添加“工具箱”
-//         */
-//        AppInfo mInfo_userhelper = new AppInfo();
-//        mInfo_userhelper.setName("工具箱");
-//        mInfo_userhelper.setPackageName(context.getPackageName() + ".toolsbox");
-//        Resources r_userhelper = context.getResources();
-//        Bitmap bmp_userhelper = BitmapFactory.decodeResource(r_userhelper, R.drawable.ic_appuserlogs);
-//        mInfo_userhelper.setIco(Bitmap.createBitmap(bmp_userhelper));
-//        list.add(mInfo_userhelper);
+        addAppItem(context, list, R.string.app_desktopweather, R.drawable.ic_weather, ".weather");
+        addAppItem(context, list, R.string.app_desktopsetting, R.drawable.ic_setting, ".launchersetting");
+        addAppItem(context, list, R.string.app_desktopupdate, R.drawable.ic_systemupdate, ".systemupdate");
+        addAppItem(context, list, R.string.app_desktopreforces, R.drawable.ic_update, ".uirefresh");
+        addAppItemRaw(context, list, "使用记录", R.drawable.ic_appuserlogs, ".appuserlogs");
+        addAppItemRaw(context, list, "梅糖待机", R.drawable.ic_mtlocker, ".locker");
+    }
+
+    /**
+     * 通过字符串资源ID添加自定义APP项
+     */
+    private static void addAppItem(Context context, List<Bean_AppInfo> list, int nameResId, int iconResId, String suffix) {
+        Bean_AppInfo info = new Bean_AppInfo();
+        info.setName(context.getString(nameResId));
+        info.setPackageName(context.getPackageName() + suffix);
+        Resources r = context.getResources();
+        Bitmap bmp = BitmapFactory.decodeResource(r, iconResId);
+        info.setIco(Bitmap.createBitmap(bmp));
+        list.add(info);
+    }
+
+    /**
+     * 通过字符串直接添加自定义APP项（用于非国际化的名称）
+     */
+    private static void addAppItemRaw(Context context, List<Bean_AppInfo> list, String name, int iconResId, String suffix) {
+        Bean_AppInfo info = new Bean_AppInfo();
+        info.setName(name);
+        info.setPackageName(context.getPackageName() + suffix);
+        Resources r = context.getResources();
+        Bitmap bmp = BitmapFactory.decodeResource(r, iconResId);
+        info.setIco(Bitmap.createBitmap(bmp));
+        list.add(info);
     }
 
     /**

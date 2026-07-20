@@ -7,6 +7,8 @@
     <uses-permission
         android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
         tools:ignore="ScopedStorage" />
+    <!-- 悬浮窗权限（用于悬浮返回/桌面按钮） -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <!-- 声明应用需要INTERNET权限，用于网络通信 -->
     <uses-permission android:name="android.permission.INTERNET" />
 
@@ -119,7 +121,7 @@
 
         <receiver
             android:name=".tool.server.AppInstallServer"
-            android:exported="true">
+            android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.PACKAGE_ADDED" />
                 <action android:name="android.intent.action.PACKAGE_REPLACED" />
@@ -160,6 +162,24 @@
         <activity
             android:name=".launcher.settings.inforeback.InfoRebackActivity"
             android:theme="@style/Theme.AppCompat.Light.NoActionBar" />
+
+        <!-- 悬浮按钮服务 -->
+        <service
+            android:name=".tool.floating.FloatingButtonService"
+            android:exported="false" />
+
+        <!-- 无障碍服务（用于悬浮窗的返回键功能） -->
+        <service
+            android:name=".tool.accessibility.MTAccessibilityService"
+            android:exported="true"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_config" />
+        </service>
     </application>
 
 </manifest>

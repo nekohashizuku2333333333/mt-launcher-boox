@@ -82,7 +82,7 @@ public class DeskTopSettingActivity extends AppCompatActivity implements View.On
          */
         final SharedPreferences sharedPreferences = getSharedPreferences("info", MODE_PRIVATE);
         //进度条进度
-        int progress = Integer.valueOf(sharedPreferences.getString("icon_size", null));
+        int progress = sharedPreferences.getInt("icon_size", 45);
         //设置复选框状态
         if (progress <= 5) {
             cb_appname_hind_ico.setChecked(true);
@@ -95,7 +95,7 @@ public class DeskTopSettingActivity extends AppCompatActivity implements View.On
         sk_gridlist_iconsize.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar seekBar, int i, boolean b) {
-                sharedPreferences.edit().putString("icon_size", String.valueOf(seekBar.getProgress())).commit();
+                sharedPreferences.edit().putInt("icon_size", seekBar.getProgress()).apply();
                 tv_gridlist_iconsize.setText(String.valueOf(seekBar.getProgress()));
             }
 
@@ -115,10 +115,10 @@ public class DeskTopSettingActivity extends AppCompatActivity implements View.On
             @Override
             public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
                 if (isChecked) {
-                    sharedPreferences.edit().putString("icon_size", "0").commit();
+                    sharedPreferences.edit().putInt("icon_size", 0).commit();
                     sk_gridlist_iconsize.setProgress(0);
                 } else {
-                    sharedPreferences.edit().putString("icon_size", "40").commit();
+                    sharedPreferences.edit().putInt("icon_size", 40).commit();
                     sk_gridlist_iconsize.setProgress(40);
                 }
             }
@@ -279,9 +279,9 @@ public class DeskTopSettingActivity extends AppCompatActivity implements View.On
     }
 
 
-    private void mode_edittext(int number) {
+    private void setAppListNumber(int number) {
         if (number == 0) {
-            MTCore.showToast_new("不能为“0”", true);
+            MTCore.showToast_new("不能为'0'", true);
         } else {
             SharedPreferences.Editor editor = getSharedPreferences("info", MODE_PRIVATE).edit();
             editor.putString("applist_number", String.valueOf(number));
@@ -289,14 +289,12 @@ public class DeskTopSettingActivity extends AppCompatActivity implements View.On
         }
     }
 
+    private void mode_edittext(int number) {
+        setAppListNumber(number);
+    }
+
     private void mode_seekbar(int number) {
-        if (number == 0) {
-            MTCore.showToast_new("不能为“0”", true);
-        } else {
-            SharedPreferences.Editor editor = getSharedPreferences("info", MODE_PRIVATE).edit();
-            editor.putString("applist_number", String.valueOf(number));
-            editor.apply();
-        }
+        setAppListNumber(number);
     }
 
     @Override

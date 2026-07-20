@@ -61,7 +61,9 @@ import com.etang.mt_launcher.launcher.welecome.WelecomeActivity;
 import com.etang.mt_launcher.tool.beans.Bean_AppInfo;
 import com.etang.mt_launcher.tool.getapps.DeskTopGridViewBaseAdapter;
 import com.etang.mt_launcher.tool.getapps.GetApps;
+import com.etang.mt_launcher.tool.GestureHelper;
 import com.etang.mt_launcher.tool.mtcore.MTCore;
+import com.etang.mt_launcher.tool.mtcore.dialog.AppSearchDialog;
 import com.etang.mt_launcher.tool.mtcore.dialog.UnInstallDialog;
 import com.etang.mt_launcher.tool.mtcore.savearrayutil.SaveArrayListUtil;
 import com.etang.mt_launcher.tool.server.AppInstallServer;
@@ -106,6 +108,11 @@ import java.util.Locale;
  * 想办法重置吧，lite版也要重置了
  */
 public class MainActivity extends Activity implements OnClickListener {
+    // 缓存的SimpleDateFormat实例，避免每秒重复创建
+    private static final SimpleDateFormat SDF_HOUR = new SimpleDateFormat("HH", Locale.US);
+    private static final SimpleDateFormat SDF_MIN = new SimpleDateFormat("mm", Locale.US);
+    private static final SimpleDateFormat SDF_DATE = new SimpleDateFormat("yyyy/MM/dd", Locale.US);
+    private static final SimpleDateFormat SDF_WEEKDAY = new SimpleDateFormat("EEEE", Locale.US);
     private BroadcastReceiver batteryLevelRcvr;
     private IntentFilter batteryLevelFilter;
     private Handler handler;
@@ -114,6 +121,8 @@ public class MainActivity extends Activity implements OnClickListener {
     private static SQLiteDatabase db;
     public static TextView tv_user_id, tv_time_hour, tv_time_min, tv_main_batterystate, tv_city, tv_temp_state, tv_last_updatetime, tv_main_nowdate;
     public static ImageView iv_setting_button, iv_setting_yinliang, iv_setting_refresh, iv_clean_button, iv_index_back;
+    public static ImageView iv_search_button;
+    private GestureHelper gestureHelper;
     public static ToggleButton tg_apps_state;
     public static LinearLayout line_wather, line_bottom;
     public static String string_app_info = "";
@@ -123,8 +132,8 @@ public class MainActivity extends Activity implements OnClickListener {
     private AppInstallServer appinstallserver;
     private SharedPreferences sharedPreferences;
     private static String TAG = "MainActivity";
-    //引入MTCore
-    private MTCore mtCore = new MTCore();
+    //MTCore工具类（仅静态方法，无需实例化）
+    @SuppressWarnings("unused")
 
     @RequiresApi(api = Build.VERSION_CODES.JELLY_BEAN_MR1)
     @Override
@@ -173,28 +182,28 @@ public class MainActivity extends Activity implements OnClickListener {
                             db.execSQL("create table appuselogs (_id integer primary key autoincrement,appname text,time text)");
                             MTCore.MessageDialog("数据库已部署，请再次点击你要打开的APP", MainActivity.this);
                         }
-                    } else if (beanAppInfos.get(position).getPackageName().equals(getPackageName() + ".weather")) {//点击了“天气”
+                    } else if (beanAppInfos.get(position).getPackageName().equals(getPackageName() + ".weather")) {//点击了"天气"
                         intent = new Intent(MainActivity.this, WeatherActivity.class);
                         startActivity(intent);
                         overridePendingTransition(0, 0);
-                    } else if (beanAppInfos.get(position).getPackageName().equals(getPackageName() + ".locker")) {//点击了“锁屏”
+                    } else if (beanAppInfos.get(position).getPackageName().equals(getPackageName() + ".locker")) {//点击了"锁屏"
                         handler.removeCallbacks(runnable);
                         intent = new Intent(MainActivity.this, MTLocker.class);
                         startActivity(intent);
                         finish();
-                    } else if (beanAppInfos.get(position).getPackageName().equals(getPackageName() + ".appuserlogs")) {//点击了“使用记录”
+                    } else if (beanAppInfos.get(position).getPackageName().equals(getPackageName() + ".appuserlogs")) {//点击了"使用记录"
                         intent = new Intent(MainActivity.this, AppUseLogsActivity.class);
                         startActivity(intent);
                         overridePendingTransition(0, 0);
-                    } else if (beanAppInfos.get(position).getPackageName().equals(getPackageName() + ".systemupdate")) {//点击了“检查更新”
+                    } else if (beanAppInfos.get(position).getPackageName().equals(getPackageName() + ".systemupdate")) {//点击了"检查更新"
                         intent = new Intent(MainActivity.this, AboutActivity.class);
                         startActivity(intent);
                         overridePendingTransition(0, 0);
-                    } else if (beanAppInfos.get(position).getPackageName().equals(getPackageName() + ".launchersetting")) {//点击了“桌面设置”
+                    } else if (beanAppInfos.get(position).getPackageName().equals(getPackageName() + ".launchersetting")) {//点击了"桌面设置"
                         intent = new Intent(MainActivity.this, SettingActivity.class);
                         startActivity(intent);
                         overridePendingTransition(0, 0);
-                    } else if (beanAppInfos.get(position).getPackageName().equals(getPackageName() + ".uirefresh")) {//点击了“刷新屏幕”
+                    } else if (beanAppInfos.get(position).getPackageName().equals(getPackageName() + ".uirefresh")) {//点击了"刷新屏幕"
                         String s = Build.BRAND;
                         if (s.equals("Allwinner")) {
                             Intent intent_refresh = new Intent("android.eink.force.refresh");
@@ -203,7 +212,7 @@ public class MainActivity extends Activity implements OnClickListener {
                             startActivity(new Intent(MainActivity.this, UireFreshActivity.class));
                             overridePendingTransition(0, 0);
                         }
-                    } else if (beanAppInfos.get(position).getPackageName().equals(getPackageName() + ".systemclean")) {//点击了“清理”
+                    } else if (beanAppInfos.get(position).getPackageName().equals(getPackageName() + ".systemclean")) {//点击了"清理"
                         String s_clean = Build.BRAND;
                         if (s_clean.equals("Allwinner")) {
                             //唤醒广播
@@ -217,7 +226,7 @@ public class MainActivity extends Activity implements OnClickListener {
                         startActivity(intent);
                         overridePendingTransition(0, 0);
                     } else {//出现异常
-                        MTCore.ErrorDialog(MainActivity.this, "启动APP时出现“Intent”相关的异常", TAG);
+                        MTCore.ErrorDialog(MainActivity.this, "启动APP时出现'Intent'相关的异常", TAG);
                     }
                 } catch (Exception e) {
                     MTCore.ErrorDialog(MainActivity.this, e.toString(), TAG);
@@ -249,7 +258,7 @@ public class MainActivity extends Activity implements OnClickListener {
                 }
             }
         });
-        //长按“小时”进入设置
+        //长按"小时"进入设置
         tv_time_hour.setOnLongClickListener(new OnLongClickListener() {
             @Override
             public boolean onLongClick(View v) {
@@ -303,7 +312,7 @@ public class MainActivity extends Activity implements OnClickListener {
         } catch (Exception e) {
             SharedPreferences sharedPreferences = getSharedPreferences("info", MODE_PRIVATE);
             sharedPreferences.edit().putString("setting_full_windows", "false").commit();
-            check_full_window();
+            getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
             MTCore.showToast_new("出现错误", true);
         }
     }
@@ -315,6 +324,7 @@ public class MainActivity extends Activity implements OnClickListener {
      * @param sharedPreferences
      */
     @RequiresApi(api = Build.VERSION_CODES.JELLY_BEAN_MR1)
+    @SuppressWarnings("deprecation")
     private void check_Language(Context context, SharedPreferences sharedPreferences) {
         int language = 0;
         try {
@@ -322,7 +332,7 @@ public class MainActivity extends Activity implements OnClickListener {
             language = Integer.valueOf(sharedPreferences.getString("language", null));
         } catch (Exception e) {
             sharedPreferences.edit().putString("language", "0").commit();
-            check_Language(context, sharedPreferences);
+            language = 0;
         }
         //根据读取到的数据，进行设置
         Resources resources = getResources();
@@ -467,7 +477,7 @@ public class MainActivity extends Activity implements OnClickListener {
         editor.putString("offline", "false");//离线模式
         editor.putString("oldman", "false");//老年模式
         editor.putBoolean("app_setStackFromBottomMode", false);//默认显示内容
-        editor.putString("icon_size", "45");//图标大小
+        editor.putInt("icon_size", 45);//图标大小
         editor.putString("language", "0");//设置语言
         editor.apply();
     }
@@ -475,7 +485,7 @@ public class MainActivity extends Activity implements OnClickListener {
 
     public static void check_oldman_mode(Context context, SharedPreferences sharedPreferences) {
         try {
-            String offline = sharedPreferences.getString("offline", null);
+            String offline = sharedPreferences.getString("oldman", null);
             if (offline.equals("true")) {
                 offline_mode = true;
             } else {
@@ -687,15 +697,22 @@ public class MainActivity extends Activity implements OnClickListener {
      * SQLite
      */
     public static void rember_name(Context c) {
-        Cursor cursor = MainActivity.db.rawQuery("select * from name", null);
-        if (cursor.getCount() != 0) {
-            cursor.moveToFirst();
-            @SuppressLint("Range") String username = cursor.getString(cursor.getColumnIndex("username"));
-            MainActivity.tv_user_id.setText(username);
-            if (MainActivity.tv_user_id.getText().toString().isEmpty()) {
-                MainActivity.tv_user_id.setText("请设置文本（桌面设置中）");
-            } else if (MainActivity.tv_user_id.getText().toString().equals("")) {
-                MainActivity.tv_user_id.setText("请设置文本（桌面设置中）");
+        Cursor cursor = null;
+        try {
+            cursor = MainActivity.db.rawQuery("select * from name", null);
+            if (cursor.getCount() != 0) {
+                cursor.moveToFirst();
+                @SuppressLint("Range") String username = cursor.getString(cursor.getColumnIndex("username"));
+                MainActivity.tv_user_id.setText(username);
+                if (MainActivity.tv_user_id.getText().toString().isEmpty()) {
+                    MainActivity.tv_user_id.setText("请设置文本（桌面设置中）");
+                } else if (MainActivity.tv_user_id.getText().toString().equals("")) {
+                    MainActivity.tv_user_id.setText("请设置文本（桌面设置中）");
+                }
+            }
+        } finally {
+            if (cursor != null) {
+                cursor.close();
             }
         }
     }
@@ -710,17 +727,13 @@ public class MainActivity extends Activity implements OnClickListener {
             @Override
             public void run() {
                 // TODO Auto-generated method stub
-                SimpleDateFormat simpleDateFormat_hour = new SimpleDateFormat("HH");
-                SimpleDateFormat simpleDateFormat_min = new SimpleDateFormat("mm");
-                SimpleDateFormat simpleDateFormat_date = new SimpleDateFormat("yyyy/MM/dd");
-                SimpleDateFormat simpleDateFormat_weekday = new SimpleDateFormat("EEEE"); // 用于显示星期
                 // 获取当前日期和星期
-                String currentDate = simpleDateFormat_date.format(new java.util.Date());
-                String currentWeekday = simpleDateFormat_weekday.format(new java.util.Date());
+                String currentDate = SDF_DATE.format(new java.util.Date());
+                String currentWeekday = SDF_WEEKDAY.format(new java.util.Date());
                 // 设置文本，这里假设你想要日期和星期在同一行显示，用空格分隔
                 tv_main_nowdate.setText(currentDate + " " + currentWeekday);
-                tv_time_hour.setText(simpleDateFormat_hour.format(new java.util.Date()));
-                tv_time_min.setText(simpleDateFormat_min.format(new java.util.Date()));
+                tv_time_hour.setText(SDF_HOUR.format(new java.util.Date()));
+                tv_time_min.setText(SDF_MIN.format(new java.util.Date()));
                 handler.postDelayed(runnable, 1000);
             }
         };
@@ -738,6 +751,8 @@ public class MainActivity extends Activity implements OnClickListener {
         iv_setting_refresh = (ImageView) findViewById(R.id.iv_setting_refresh);
         mListView = (GridView) findViewById(R.id.mAppGridView);
         iv_setting_button = (ImageView) findViewById(R.id.iv_setting_button);
+        // 搜索按钮
+        iv_search_button = (ImageView) findViewById(R.id.iv_search_button);
         tv_time_hour = (TextView) findViewById(R.id.tv_time_hour);
         tg_apps_state = (ToggleButton) findViewById(R.id.tg_apps_state);
         tv_time_min = (TextView) findViewById(R.id.tv_time_min);
@@ -752,6 +767,15 @@ public class MainActivity extends Activity implements OnClickListener {
         line_wather.setOnClickListener(this);
         iv_setting_refresh.setOnClickListener(this);
         iv_clean_button.setOnClickListener(this);
+        // 搜索按钮点击 → 弹出应用搜索
+        iv_search_button.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                AppSearchDialog.showDialog(MainActivity.this, beanAppInfos);
+            }
+        });
+        // 初始化手势检测
+        setupGesture();
         String s_clean = Build.BRAND;
         if (s_clean.equals("Allwinner")) {
             iv_clean_button.setVisibility(View.VISIBLE);
@@ -764,6 +788,51 @@ public class MainActivity extends Activity implements OnClickListener {
         //动态注册
         appinstallserver = new AppInstallServer();
         appinstallserver.register(this);
+    }
+
+    /**
+     * 初始化四向手势：上滑→搜索、下滑→刷新、左滑→切换壁纸/列表、右滑→设置
+     */
+    private void setupGesture() {
+        gestureHelper = new GestureHelper(this, new GestureHelper.OnGestureAction() {
+            @Override
+            public void onSwipeUp() {
+                // 上滑 → 打开应用搜索
+                AppSearchDialog.showDialog(MainActivity.this, beanAppInfos);
+            }
+
+            @Override
+            public void onSwipeDown() {
+                // 下滑 → 刷新屏幕
+                if (Build.BRAND.equals("Allwinner")) {
+                    Intent intent = new Intent("android.eink.force.refresh");
+                    sendBroadcast(intent);
+                } else {
+                    startActivity(new Intent(MainActivity.this, UireFreshActivity.class));
+                    overridePendingTransition(0, 0);
+                }
+            }
+
+            @Override
+            public void onSwipeLeft() {
+                // 左滑 → 切换壁纸/应用列表
+                if (tg_apps_state.isChecked()) {
+                    tg_apps_state.setChecked(false);
+                } else {
+                    tg_apps_state.setChecked(true);
+                }
+            }
+
+            @Override
+            public void onSwipeRight() {
+                // 右滑 → 打开设置
+                startActivity(new Intent(MainActivity.this, SettingActivity.class));
+                overridePendingTransition(0, 0);
+            }
+        });
+        // 绑定到壁纸 ImageView 和 GridView
+        iv_index_back.setOnTouchListener(gestureHelper.getOnTouchListener());
+        mListView.setOnTouchListener(gestureHelper.getOnTouchListener());
     }
 
     private void update_wathers(SharedPreferences sharedPreferences) {
@@ -817,21 +886,27 @@ public class MainActivity extends Activity implements OnClickListener {
                             low = jsonObject.optString("low");
                             date = jsonObject.optString("date");
                         }
-                        Cursor cursor = db.rawQuery("select * from wather_city", null);
-                        if (cursor.getCount() != 0) {
-                            cursor.moveToFirst();
-                            @SuppressLint("Range") String city = cursor.getString(cursor.getColumnIndex("city"));
-                            tv_city.setText(city + "  " + type);
-                        } else {
-                            MTCore.showToast(getApplicationContext(), "请到“梅糖天气”设置位置信息", true);
+                        Cursor cursor = null;
+                        try {
+                            cursor = db.rawQuery("select * from wather_city", null);
+                            if (cursor.getCount() != 0) {
+                                cursor.moveToFirst();
+                                @SuppressLint("Range") String city = cursor.getString(cursor.getColumnIndex("city"));
+                                tv_city.setText(city + "  " + type);
+                                SharedPreferences.Editor editor = getSharedPreferences("info", MODE_PRIVATE).edit();
+                                editor.putString("wather_info_citytype", city + "  " + type);
+                                editor.putString("wather_info_wind", fengxiang);
+                                editor.putString("wather_info_temp", high + "  " + low);
+                                editor.putString("wather_info_updatetime", "于" + tv_time_hour.getText().toString() + ":" + tv_time_min.getText().toString() + "更新");
+                                editor.apply();
+                            } else {
+                                MTCore.showToast(getApplicationContext(), "请到'梅糖天气'设置位置信息", true);
+                            }
+                        } finally {
+                            if (cursor != null) {
+                                cursor.close();
+                            }
                         }
-                        @SuppressLint("Range") String city = cursor.getString(cursor.getColumnIndex("city"));
-                        SharedPreferences.Editor editor = getSharedPreferences("info", MODE_PRIVATE).edit();
-                        editor.putString("wather_info_citytype", city + "  " + type);
-                        editor.putString("wather_info_wind", fengxiang);
-                        editor.putString("wather_info_temp", high + "  " + low);
-                        editor.putString("wather_info_updatetime", "于" + tv_time_hour.getText().toString() + ":" + tv_time_min.getText().toString() + "更新");
-                        editor.apply();
                         /**
                          * 更新天气信息
                          */
@@ -882,6 +957,9 @@ public class MainActivity extends Activity implements OnClickListener {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        if (handler != null && runnable != null) {
+            handler.removeCallbacks(runnable);
+        }
         unregisterReceiver(batteryLevelRcvr);
         appinstallserver.unregister(this);
     }
@@ -927,7 +1005,11 @@ public class MainActivity extends Activity implements OnClickListener {
             }
         };
         batteryLevelFilter = new IntentFilter(Intent.ACTION_BATTERY_CHANGED);
-        registerReceiver(batteryLevelRcvr, batteryLevelFilter);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(batteryLevelRcvr, batteryLevelFilter, Context.RECEIVER_NOT_EXPORTED);
+        } else {
+            registerReceiver(batteryLevelRcvr, batteryLevelFilter);
+        }
     }
 
     /**
@@ -988,7 +1070,11 @@ public class MainActivity extends Activity implements OnClickListener {
 //        startActivity(intent);// 将Intent传递给Activity
 //        PendingIntent pi = PendingIntent.getActivity(this, 0, intent, 0);
         // 创建一个可变的 PendingIntent
-        PendingIntent pi = PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT);
+        int pendingIntentFlags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            pendingIntentFlags |= PendingIntent.FLAG_IMMUTABLE;
+        }
+        PendingIntent pi = PendingIntent.getActivity(this, 0, intent, pendingIntentFlags);
 
         builder.setContentTitle("点击此条通知回到桌面")//指定通知栏的标题内容
                 .setContentText("软件后台运行中")//通知的正文内容
@@ -1026,7 +1112,10 @@ public class MainActivity extends Activity implements OnClickListener {
             editor.putString("dianchitext_size", "17");//电池文本大小
             editor.putString("datetext_size", "17");//日期文本大小
             editor.apply();
-            check_text_size(context);
+            MainActivity.tv_time_hour.setTextSize(70);
+            MainActivity.tv_time_min.setTextSize(40);
+            MainActivity.tv_user_id.setTextSize(17);
+            MainActivity.tv_main_batterystate.setTextSize(17);
         }
     }
 

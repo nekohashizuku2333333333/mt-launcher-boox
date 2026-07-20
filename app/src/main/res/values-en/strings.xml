@@ -73,4 +73,16 @@
     <string name="inback_title">TextView</string>
     <string name="inback_button">Button</string>
     <string name="setting_textsize_time_hour">时间大小（小时）</string>
+
+    <!-- App Search -->
+    <string name="search_hint">Search apps</string>
+    <string name="no_search_result">No apps found</string>
+
+    <!-- Floating buttons -->
+    <string name="setting_floating_button">Floating buttons (Back/Home)</string>
+    <string name="floating_perm_tip">Floating window permission required</string>
+    <string name="accessibility_perm_tip">Back button requires Accessibility Service. Enable it in Settings → Accessibility</string>
+    <string name="accessibility_description">Provides floating back button functionality. This service does not read your screen content; it only simulates the system back key.</string>
+    <string name="btn_back">Back</string>
+    <string name="btn_home">Home</string>
 </resources>
