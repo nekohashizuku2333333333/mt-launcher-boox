@@ -24,6 +24,7 @@ import com.etang.mt_launcher.launcher.settings.textsizesetting.TextSizeSetting;
 import com.etang.mt_launcher.launcher.settings.view.SettingRowCallback;
 import com.etang.mt_launcher.launcher.settings.view.SettingRowView;
 import com.etang.mt_launcher.tool.mtcore.MTCore;
+import com.etang.mt_launcher.tool.mtcore.dialog.UnInstallDialog;
 import com.etang.mt_launcher.tool.sql.MyDataBaseHelper;
 
 import java.util.ArrayList;
@@ -387,11 +388,36 @@ public class SettingActivity extends Activity {
     }
 
     private void confirmRestart() {
-        // Task 11 实现
+        new AlertDialog.Builder(SettingActivity.this)
+                .setTitle(R.string.setting_confirm_restart_title)
+                .setMessage(R.string.setting_confirm_restart_msg)
+                .setPositiveButton(R.string.dialog_con, new android.content.DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(android.content.DialogInterface d, int which) {
+                        // 沿用原"安全重启"逻辑:重建 MainActivity 而非暴力 kill VM
+                        Intent restartIntent = new Intent(SettingActivity.this, MainActivity.class);
+                        restartIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(restartIntent);
+                        finishAffinity();
+                        android.os.Process.killProcess(android.os.Process.myPid());
+                    }
+                })
+                .setNegativeButton(R.string.dialog_cls, null)
+                .show();
     }
 
     private void confirmUninstall() {
-        // Task 11 实现
+        new AlertDialog.Builder(SettingActivity.this)
+                .setTitle(R.string.setting_confirm_uninstall_title)
+                .setMessage(R.string.setting_confirm_uninstall_msg)
+                .setPositiveButton(R.string.dialog_con, new android.content.DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(android.content.DialogInterface d, int which) {
+                        UnInstallDialog.UninstallApk(SettingActivity.this, SettingActivity.this, getPackageName());
+                    }
+                })
+                .setNegativeButton(R.string.dialog_cls, null)
+                .show();
     }
 
     // ════════════ TOGGLE 回调(Task 12 实现) ════════════
