@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SettingRowView 的内部布局。
+  结构:[图标] [标题+说明纵向组] [当前值] [箭头] [CheckBox]
+  箭头与 CheckBox 互斥(由 SettingRowView.bind 根据 type 控制)。
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:paddingStart="16dp"
+    android:paddingEnd="16dp"
+    android:paddingTop="12dp"
+    android:paddingBottom="12dp"
+    android:minHeight="56dp"
+    android:background="?android:attr/selectableItemBackground">
+
+    <!-- 左:图标 32dp -->
+    <ImageView
+        android:id="@+id/sr_icon"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:scaleType="fitCenter"
+        android:contentDescription="@null" />
+
+    <!-- 中:标题 + 说明(可选) 纵向组 -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp">
+
+        <TextView
+            android:id="@+id/sr_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="#000000"
+            android:textSize="16sp" />
+
+        <TextView
+            android:id="@+id/sr_desc"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textColor="#90000000"
+            android:textSize="12sp"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <!-- 右1:当前值摘要(NAV 行) -->
+    <TextView
+        android:id="@+id/sr_value"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="6dp"
+        android:textColor="#90000000"
+        android:textSize="13sp"
+        android:visibility="gone" />
+
+    <!-- 右2:箭头(NAV / ACTION 行) -->
+    <TextView
+        android:id="@+id/sr_arrow"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/setting_arrow"
+        android:textColor="#90000000"
+        android:textSize="16sp"
+        android:visibility="gone" />
+
+    <!-- 右3:CheckBox(TOGGLE 行) -->
+    <CheckBox
+        android:id="@+id/sr_check"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:clickable="false"
+        android:focusable="false"
+        android:visibility="gone" />
+
+</LinearLayout>
