@@ -33,9 +33,9 @@ android {
     //
     // keystore.properties 示例（storeFile 相对 app/ 模块目录）：
     //   storeFile=siginFile/MyNewAppKey.jks
-    //   storePassword=xiaoyu0632
-    //   keyAlias=etang
-    //   keyPassword=xiaoyu0632
+    //   storePassword=<your-store-password>
+    //   keyAlias=<your-key-alias>
+    //   keyPassword=<your-key-password>
     def keystorePropsFile = rootProject.file("keystore.properties")
     def keystoreProps = new Properties()
     if (keystorePropsFile.exists()) {
