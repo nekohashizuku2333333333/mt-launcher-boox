@@ -80,12 +80,27 @@ public class AppUseLogsActivity extends AppCompatActivity {
         tv_uselogs_num.setText("从开始统计直到现在，一共启动了" + all_use_logs_num + "次各种APP");
     }
 
+    /**
+     * 表不存在时的建表 SQL
+     */
+    private static final String SQL_CREATE_APPUSELOGS =
+            "create table appuselogs (_id integer primary key autoincrement,appname text,time text)";
+
     private void initSQL() {
+        initSQLInternal(false);
+    }
+
+    /**
+     * @param tableCreated 调用方是否已经执行过建表，用于防止递归（H8: 原 catch 内递归调 initSQL
+     *                     在建表再次失败时会无限递归导致 StackOverflowError）
+     */
+    private void initSQLInternal(boolean tableCreated) {
+        list.clear();
+        lv_1.setAdapter(null);
+        listHelpAdapter.setData(null);
+        Cursor cursor = null;
         try {
-            list.clear();
-            lv_1.setAdapter(null);
-            listHelpAdapter.setData(null);
-            Cursor cursor = db.rawQuery("select * from appuselogs", null);
+            cursor = db.rawQuery("select * from appuselogs", null);
             if (cursor.getCount() != 0) {
                 all_use_logs_num = cursor.getCount();
                 for (int i = 0; i < cursor.getCount(); i++) {
@@ -98,10 +113,23 @@ public class AppUseLogsActivity extends AppCompatActivity {
             listHelpAdapter.setData(list);
             lv_1.setAdapter(listHelpAdapter);
         } catch (Exception e) {
-            //存放APP使用记录
-            db.execSQL("create table appuselogs (_id integer primary key autoincrement,appname text,time text)");
-            //重新运行
-            initSQL();
+            if (!tableCreated) {
+                // 表可能不存在，建表后重试一次（且仅重试一次，避免无限递归）
+                try {
+                    db.execSQL(SQL_CREATE_APPUSELOGS);
+                } catch (Exception createEx) {
+                    // 建表也失败（如磁盘满），不再递归，避免 StackOverflowError
+                    android.util.Log.e("AppUseLogsActivity", "建表失败", createEx);
+                }
+                initSQLInternal(true);
+            } else {
+                android.util.Log.e("AppUseLogsActivity", "读取使用记录失败", e);
+            }
+        } finally {
+            // H8: 无论成功失败都关闭 Cursor，避免 Cursor 泄漏
+            if (cursor != null) {
+                cursor.close();
+            }
         }
     }
 

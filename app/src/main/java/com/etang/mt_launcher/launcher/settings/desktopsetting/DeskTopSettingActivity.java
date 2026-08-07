@@ -141,8 +141,9 @@ public class DeskTopSettingActivity extends AppCompatActivity implements View.On
 
     private void check_app_list() {
         SharedPreferences sharedPreferences = getSharedPreferences("info_app_list_state", MODE_PRIVATE);
-        String appname_state = sharedPreferences.getString("appname_state", null);
-        String appblok_state = sharedPreferences.getString("appblok_state", null);
+        // H5: getString 可能返回 null，switch(null String) 会 NPE。给默认值
+        String appname_state = sharedPreferences.getString("appname_state", "one");
+        String appblok_state = sharedPreferences.getString("appblok_state", "hind_blok");
         switch (appname_state) {
             case "one":
                 ra_appname_one.setChecked(true);
@@ -152,6 +153,9 @@ public class DeskTopSettingActivity extends AppCompatActivity implements View.On
                 break;
             case "nope":
                 ra_appname_nope.setChecked(true);
+                break;
+            default:
+                ra_appname_one.setChecked(true);
                 break;
         }
         switch (appblok_state) {
@@ -175,6 +179,9 @@ public class DeskTopSettingActivity extends AppCompatActivity implements View.On
                 break;
             case "show_nocolor_blok":
                 ra_app_show_nocolor_blok_yuan.setChecked(true);
+                break;
+            default:
+                ra_app_hind_blok.setChecked(true);
                 break;
         }
     }

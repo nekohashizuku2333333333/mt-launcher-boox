@@ -215,7 +215,8 @@ public class ChoseImagesActivity extends AppCompatActivity {
     private void show_dialog() {
         SharedPreferences sharedPreferences;
         sharedPreferences = getSharedPreferences("info", MODE_PRIVATE);
-        String images_mode = sharedPreferences.getString("images_info", null);
+        // H5: getString 可能返回 null，switch(null) 会 NPE。给默认值 "applist"
+        String images_mode = sharedPreferences.getString("images_info", "applist");
         AlertDialog.Builder builder = new AlertDialog.Builder(ChoseImagesActivity.this);
         View view = LayoutInflater.from(ChoseImagesActivity.this).inflate(R.layout.dialog_chose_image, null);
         builder.setView(view);
@@ -305,7 +306,8 @@ public class ChoseImagesActivity extends AppCompatActivity {
     private void check_image() {
         SharedPreferences sharedPreferences;
         sharedPreferences = getSharedPreferences("info", MODE_PRIVATE);
-        String images_mode = sharedPreferences.getString("images_info", null);
+        // H5: getString 可能返回 null，switch(null) 会 NPE。给默认值 "applist"
+        String images_mode = sharedPreferences.getString("images_info", "applist");
         switch (images_mode) {
             case "ql":
                 ra_qinglv.setChecked(true);
