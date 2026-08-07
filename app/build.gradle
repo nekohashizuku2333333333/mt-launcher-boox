@@ -27,21 +27,36 @@ android {
         buildConfigField "String", "WECHAT_PUSH_KEY", "\"\""
     }
 
-    // 签名配置，签名信息应从 keystore.properties 文件读取（不纳入版本控制）
+    // 签名配置：密钥与密码从 keystore.properties 读取（该文件不入仓）
+    // 首次构建前请在项目根目录创建 keystore.properties，内容示例见下方注释。
+    // 若文件不存在，则回退到 debug 默认签名（debug）/ 跳过 release 签名（release），保证构建不中断。
+    //
+    // keystore.properties 示例（storeFile 相对 app/ 模块目录）：
+    //   storeFile=siginFile/MyNewAppKey.jks
+    //   storePassword=xiaoyu0632
+    //   keyAlias=etang
+    //   keyPassword=xiaoyu0632
+    def keystorePropsFile = rootProject.file("keystore.properties")
+    def keystoreProps = new Properties()
+    if (keystorePropsFile.exists()) {
+        keystoreProps.load(new FileInputStream(keystorePropsFile))
+    }
     signingConfigs {
-        // 调试模式的签名配置
         debug {
-            keyAlias 'etang'
-            keyPassword 'xiaoyu0632'
-            storeFile file('siginFile/MyNewAppKey.jks')
-            storePassword 'xiaoyu0632'
+            if (keystoreProps.containsKey('storeFile')) {
+                keyAlias keystoreProps['keyAlias']
+                keyPassword keystoreProps['keyPassword']
+                storeFile file(keystoreProps['storeFile'])
+                storePassword keystoreProps['storePassword']
+            }
         }
-        // 发布模式的签名配置
         release {
-            keyAlias 'etang'
-            keyPassword 'xiaoyu0632'
-            storeFile file('siginFile/MyNewAppKey.jks')
-            storePassword 'xiaoyu0632'
+            if (keystoreProps.containsKey('storeFile')) {
+                keyAlias keystoreProps['keyAlias']
+                keyPassword keystoreProps['keyPassword']
+                storeFile file(keystoreProps['storeFile'])
+                storePassword keystoreProps['storePassword']
+            }
         }
     }
     // 构建类型配置，用于定义不同的构建变体，如调试版和发布版
@@ -94,44 +109,42 @@ android {
 
 // 依赖项配置，用于指定项目所依赖的库和框架
 dependencies {
-    // Glide图片加载库
+    // Glide图片加载库（应用图标加载）。无自定义 GlideModule，故不需要 compiler 注解处理器
     implementation 'com.github.bumptech.glide:glide:4.12.0'
-    // Glide注解处理器
-    annotationProcessor 'com.github.bumptech.glide:compiler:4.12.0'
-    // Kotlin BOM（Bill of Materials），用于管理Kotlin库的版本
-    implementation(platform("org.jetbrains.kotlin:kotlin-bom:1.8.0"))
-    // ZXing二维码扫描库
-    implementation("com.google.zxing:core:3.4.1")
-    // EventBus事件总线库，用于组件间通信
-    implementation("org.greenrobot:eventbus:3.2.0")
-    // Jsoup HTML解析库
+
+    // Jsoup HTML解析库（版本更新页解析用）
     implementation("org.jsoup:jsoup:1.13.1")
+
     // 其他库文件，以jar包形式引入
     // implementation(name: "libs", ext: "jar")
+
     // AppCompat库，用于兼容不同版本的Android系统
     implementation("androidx.appcompat:appcompat:${appcompatVersion}")
-    // NoPermission库，用于处理权限请求
-    implementation("ru.alexbykov:nopermission:1.1.2")
     // ConstraintLayout布局库
     implementation("androidx.constraintlayout:constraintlayout:${constraintlayoutVersion}")
     // Material Design库，用于实现Material Design风格的界面
     implementation("com.google.android.material:material:${materialVersion}")
-    // Navigation Fragment库，用于实现导航组件
-    implementation('androidx.navigation:navigation-fragment:2.6.0')
-    // Navigation UI库，用于实现导航组件的UI
-    implementation('androidx.navigation:navigation-ui:2.6.0')
-    // Legacy Support V4库，用于兼容旧版本的Android系统
+    // Legacy Support V4库，WelecomeActivity 的 ViewPager 仍在使用
     implementation("androidx.legacy:legacy-support-v4:1.0.0")
+    // RecyclerView库，用于实现列表视图
+    implementation('androidx.recyclerview:recyclerview:1.3.0')
+    // Gson库，用于JSON数据的解析和序列化
+    implementation("com.google.code.gson:gson:2.8.6")
+
     // JUnit测试库，用于单元测试
     testImplementation("junit:junit:${junitVersion1}")
     // Android测试JUnit库，用于Android单元测试
     androidTestImplementation("androidx.test.ext:junit:${junitVersion}")
     // Espresso Core库，用于UI测试
     androidTestImplementation("androidx.test.espresso:espresso-core:${espressoCoreVersion}")
-    // RecyclerView库，用于实现列表视图
-    implementation('androidx.recyclerview:recyclerview:1.3.0')
-    // CardView库，用于实现卡片视图
-    implementation("androidx.cardview:cardview:${cardviewVersion}")
-    // Gson库，用于JSON数据的解析和序列化
-    implementation("com.google.code.gson:gson:2.8.6")
+
+    // —— 以下依赖经全项目扫描确认未被代码引用，已移除（详见 git 历史）——
+    // annotationProcessor 'com.github.bumptech.glide:compiler:4.12.0'  // 无自定义 GlideModule
+    // implementation(platform("org.jetbrains.kotlin:kotlin-bom:1.8.0")) // 纯 Java 项目无 Kotlin 库
+    // implementation("com.google.zxing:core:3.4.1")                     // 未引用
+    // implementation("org.greenrobot:eventbus:3.2.0")                   // 无 @Subscribe
+    // implementation("ru.alexbykov:nopermission:1.1.2")                 // 未引用
+    // implementation('androidx.navigation:navigation-fragment:2.6.0')   // 未引用
+    // implementation('androidx.navigation:navigation-ui:2.6.0')         // 未引用
+    // implementation("androidx.cardview:cardview:${cardviewVersion}")   // 未引用
 }

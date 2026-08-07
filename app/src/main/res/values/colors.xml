@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorPrimary">#6200EE</color>
-    <color name="colorPrimaryDark">#3700B3</color>
-    <color name="colorAccent">#03DAC5</color>
+    <!-- colorPrimary/colorPrimaryDark/colorAccent 未被引用：styles.xml 用的是属性名 + @color/colorBlack，而非这些资源 -->
+    <!-- colorWhite/colorBlue 同样全局无引用，已移除 -->
     <color name="colorBlack">#000000</color>
-    <color name="colorWhite">#FFFFFF</color>
-    <color name="colorBlue">#3399FF</color>
 </resources>

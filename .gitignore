@@ -1,19 +1,35 @@
-*.iml
+# Gradle / 构建产物
 .gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-.DS_Store
 /build
+/app/build
+/app/release
+
+# Android SDK 工具(不应入仓，由各开发机自行配置)
+/platform-tools
+
+# 本地配置(含签名、SDK 路径)
+/local.properties
+/keystore.properties
+
+# 签名密钥库(绝不入仓)
+/app/siginFile/
+*.jks
+*.keystore
+
+# Kotlin
+/.kotlin
+
+# IntelliJ / Android Studio
+*.iml
+/.idea/
+
+# NDK / 原生构建
 /captures
 .externalNativeBuild
 .cxx
 
-# Windows / 误生成文件
+# 系统 / 误生成文件
+.DS_Store
 nul
 
 # 本地截图(开发过程产物,不纳入版本控制)
