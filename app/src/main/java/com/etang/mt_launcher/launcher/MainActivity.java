@@ -76,6 +76,7 @@ import org.json.JSONObject;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
+import java.lang.ref.WeakReference;
 import java.util.Locale;
 
 // _   _   _   _       ___       ___  ___   _____   _   _____       ___   __   _   _____
@@ -133,6 +134,7 @@ public class MainActivity extends Activity implements OnClickListener {
     private AppInstallServer appinstallserver;
     private SharedPreferences sharedPreferences;
     private static String TAG = "MainActivity";
+    private static WeakReference<MainActivity> activeInstance;
     //MTCore工具类（仅静态方法，无需实例化）
     @SuppressWarnings("unused")
 
@@ -140,9 +142,7 @@ public class MainActivity extends Activity implements OnClickListener {
     @Override
     protected void onCreate(final Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        //全屏
-        check_full_window();
-        getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN);
+        activeInstance = new WeakReference<MainActivity>(this);
         requestWindowFeature(Window.FEATURE_NO_TITLE);// 无Title
         setContentView(R.layout.activity_main);
         //绑定各类
@@ -306,11 +306,44 @@ public class MainActivity extends Activity implements OnClickListener {
 
     private void check_full_window() {
         SharedPreferences sharedPreferences = getSharedPreferences("info", MODE_PRIVATE);
-        // H6: 给默认值 "false" 并用字面量.equals() 避免 NPE，去掉异常做控制流
-        if ("true".equals(sharedPreferences.getString("setting_full_windows", "false"))) {
-            getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN);
+        applyFullscreen("true".equals(sharedPreferences.getString("setting_full_windows", "false")));
+    }
+
+    /**
+     * Returns the legacy system-ui flags used for desktop immersive mode.
+     * Kept pure so the compatibility behaviour can be tested without an Activity.
+     */
+    public static int getFullscreenSystemUiFlags(boolean fullscreen, int sdkInt) {
+        if (!fullscreen) {
+            return View.SYSTEM_UI_FLAG_VISIBLE;
+        }
+        int flags = View.SYSTEM_UI_FLAG_FULLSCREEN
+                | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                | View.SYSTEM_UI_FLAG_LAYOUT_STABLE;
+        if (sdkInt >= Build.VERSION_CODES.KITKAT) {
+            flags |= View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY;
+        }
+        return flags;
+    }
+
+    private void applyFullscreen(boolean fullscreen) {
+        if (fullscreen) {
+            getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN,
+                    WindowManager.LayoutParams.FLAG_FULLSCREEN);
         } else {
             getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+        }
+        getWindow().getDecorView().setSystemUiVisibility(
+                getFullscreenSystemUiFlags(fullscreen, Build.VERSION.SDK_INT));
+    }
+
+    /** Applies a changed setting to the currently running desktop without restarting it. */
+    public static void applyFullscreenIfRunning(boolean fullscreen) {
+        MainActivity activity = activeInstance == null ? null : activeInstance.get();
+        if (activity != null && !activity.isFinishing()) {
+            activity.applyFullscreen(fullscreen);
         }
     }
 
@@ -591,9 +624,19 @@ public class MainActivity extends Activity implements OnClickListener {
 
     @Override
     protected void onResume() {
-        // TODO Auto-generated method stub
         super.onResume();
+        check_full_window();
         initAppList(MainActivity.this);
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        // Android may restore system bars after a transient focus loss. Re-apply only
+        // when the desktop gets focus back, so this never fights user interaction.
+        if (hasFocus) {
+            check_full_window();
+        }
     }
 
     /**
@@ -931,6 +974,10 @@ public class MainActivity extends Activity implements OnClickListener {
      */
     @Override
     protected void onDestroy() {
+        if (activeInstance != null && activeInstance.get() == this) {
+            activeInstance.clear();
+            activeInstance = null;
+        }
         super.onDestroy();
         if (handler != null && runnable != null) {
             handler.removeCallbacks(runnable);

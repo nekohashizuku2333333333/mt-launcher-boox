@@ -459,11 +459,9 @@ public class SettingActivity extends Activity {
     }
 
     private void onFullWindowsToggled(boolean checked) {
-        applyStringToggle(SettingsCatalog.KEY_FULL_WINDOWS, checked, new Runnable() {
-            @Override public void run() {
-                MainActivity.check_view_hind(SettingActivity.this, spInfo);
-            }
-        });
+        spInfo.edit().putString(SettingsCatalog.KEY_FULL_WINDOWS,
+                checked ? "true" : "false").apply();
+        MainActivity.applyFullscreenIfRunning(checked);
     }
 
     private void onHideBarToggled(boolean checked) {
