@@ -91,8 +91,9 @@ android {
             // ProGuard规则文件，指定混淆规则
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
             // ProGuard规则文件
-            // 签名配置，使用发布模式的签名配置
-            signingConfig signingConfigs.release
+            // 有正式 keystore 时使用 release 签名；否则使用 Gradle 默认 debug 签名，
+            // 便于本地交付安装包（不是正式发布签名）。
+            signingConfig keystorePropsFile.exists() ? signingConfigs.release : signingConfigs.debug
         }
     }
     // 命名空间，用于模块化开发中的代码组织

@@ -406,6 +406,7 @@ public class SettingActivity extends Activity {
         }
     }
 
+    @android.annotation.TargetApi(android.os.Build.VERSION_CODES.JELLY_BEAN)
     private void confirmRestart() {
         new AlertDialog.Builder(SettingActivity.this)
                 .setTitle(R.string.setting_confirm_restart_title)
@@ -417,7 +418,11 @@ public class SettingActivity extends Activity {
                         Intent restartIntent = new Intent(SettingActivity.this, MainActivity.class);
                         restartIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
                         startActivity(restartIntent);
-                        finishAffinity();
+                        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.ICE_CREAM_SANDWICH) {
+                            finishAffinity();
+                        } else {
+                            finish();
+                        }
                         android.os.Process.killProcess(android.os.Process.myPid());
                     }
                 })

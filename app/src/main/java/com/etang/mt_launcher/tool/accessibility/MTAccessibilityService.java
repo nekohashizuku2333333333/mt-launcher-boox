@@ -1,6 +1,7 @@
 package com.etang.mt_launcher.tool.accessibility;
 
 import android.accessibilityservice.AccessibilityService;
+import android.os.Build;
 import android.view.accessibility.AccessibilityEvent;
 
 /**
@@ -38,7 +39,7 @@ public class MTAccessibilityService extends AccessibilityService {
      * @return true 表示执行成功
      */
     public static boolean performBack() {
-        if (instance != null) {
+        if (instance != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN) {
             return instance.performGlobalAction(GLOBAL_ACTION_BACK);
         }
         return false;
@@ -49,7 +50,7 @@ public class MTAccessibilityService extends AccessibilityService {
      * @return true 表示执行成功
      */
     public static boolean performHome() {
-        if (instance != null) {
+        if (instance != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN) {
             return instance.performGlobalAction(GLOBAL_ACTION_HOME);
         }
         return false;

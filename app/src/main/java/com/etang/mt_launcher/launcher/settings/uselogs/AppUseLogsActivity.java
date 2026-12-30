@@ -106,8 +106,8 @@ public class AppUseLogsActivity extends AppCompatActivity {
                 for (int i = 0; i < cursor.getCount(); i++) {
                     cursor.moveToNext();
                     list.add(new Bean_AppUseLog(cursor.getString(cursor
-                            .getColumnIndex("appname")), cursor.getString(cursor
-                            .getColumnIndex("time"))));
+                            .getColumnIndexOrThrow("appname")), cursor.getString(cursor
+                            .getColumnIndexOrThrow("time"))));
                 }
             }
             listHelpAdapter.setData(list);
