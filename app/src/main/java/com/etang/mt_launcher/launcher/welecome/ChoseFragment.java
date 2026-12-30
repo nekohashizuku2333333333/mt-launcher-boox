@@ -160,8 +160,8 @@ public class ChoseFragment extends Fragment {
      * 检查已存储语言
      */
     private void CheckLanguage() {
-        // SharedPreferences读取是同步且极快的，无需开启新线程
-        switch (sharedPreferences.getString("language", null)) {
+        // H5: getString 可能返回 null，switch(null String) 会 NPE。给默认值 "0"
+        switch (sharedPreferences.getString("language", "0")) {
             case "0":
                 ra_welecome_auto.setChecked(true);
                 break;
@@ -173,6 +173,9 @@ public class ChoseFragment extends Fragment {
                 break;
             case "3":
                 ra_welecome_jp.setChecked(true);
+                break;
+            default:
+                ra_welecome_auto.setChecked(true);
                 break;
         }
     }
