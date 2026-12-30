@@ -26,6 +26,7 @@ import com.etang.mt_launcher.launcher.welecome.WelecomeActivity;
 import com.etang.mt_launcher.tool.beans.Bean_AppInfo;
 import com.etang.mt_launcher.tool.getapps.DeskTopGridViewBaseAdapter;
 import com.etang.mt_launcher.tool.getapps.GetApps;
+import com.etang.mt_launcher.tool.eink.ScreenRefreshHelper;
 import com.etang.mt_launcher.tool.mtcore.MTCore;
 import com.etang.mt_launcher.tool.mtcore.savearrayutil.SaveArrayListUtil;
 
@@ -124,8 +125,10 @@ public class HindAppSetting extends AppCompatActivity {
                         startActivity(intent);
                         overridePendingTransition(0, 0);
                     } else if (appHindInfos.get(position).getPackageName().equals(getPackageName() + ".uirefresh")) {//点击了"刷新屏幕"
-                        String s = Build.BRAND;
-                        if (s.equals("Allwinner")) {
+                        // Onyx Boox:发送系统整屏刷新广播;其它品牌维持原行为
+                        if (ScreenRefreshHelper.sendBooxRefresh(HindAppSetting.this)) {
+                            // Boox 设备已处理
+                        } else if (Build.BRAND.equals("Allwinner")) {
                             Intent intent_refresh = new Intent("android.eink.force.refresh");
                             sendBroadcast(intent_refresh);
                         } else {

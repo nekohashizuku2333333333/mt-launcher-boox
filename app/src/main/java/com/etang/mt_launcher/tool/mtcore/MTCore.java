@@ -20,6 +20,8 @@ import com.etang.mt_launcher.tool.mtcore.getinfo.GetSystemInfo;
 import com.etang.mt_launcher.tool.mtcore.permission.SavePermission;
 import com.etang.mt_launcher.tool.mtcore.toast.DiyToast;
 import com.etang.mt_launcher.tool.mtcore.update.CheckUpdateDialog;
+
+import java.lang.ref.WeakReference;
 // _   _   _   _       ___       ___  ___   _____   _   _____       ___   __   _   _____
 //| | | | | | | |     /   |     /   |/   | | ____| | | |_   _|     /   | |  \ | | /  ___|
 //| |_| | | | | |    / /| |    / /|   /| | | |__   | |   | |      / /| | |   \| | | |
@@ -49,10 +51,10 @@ public class MTCore {
     public static String SERVER_WeChat_URL_KEY = BuildConfig.WECHAT_PUSH_KEY != null ? BuildConfig.WECHAT_PUSH_KEY : "";
     //微信推送URL
     public static String SERVER_WeChat_URL = "sctapi.ftqq.com";
-    //继承Comtext
-    private static Context mContext;
-    //继承Activity
-    private static Activity mActivity;
+    //继承Context（H4: 用 WeakReference 持有，避免 static 字段长期持有 Activity 导致内存泄漏）
+    private static WeakReference<Context> mContextRef;
+    //继承Activity（同上）
+    private static WeakReference<Activity> mActivityRef;
     //错误代码
     private static String error_name_timeout = "E-1-TimeOut-网络链接超时";
     public static int error_code_timeout = 90001;
@@ -63,8 +65,8 @@ public class MTCore {
 
     //初始化MTCore（继承Context和Activity）
     public static void initMTCore(Context context, Activity activity) {
-        mContext = context;
-        mActivity = activity;
+        mContextRef = new WeakReference<>(context);
+        mActivityRef = new WeakReference<>(activity);
         setMy_app_versionCode(String.valueOf(BuildConfig.VERSION_CODE));
         setMy_app_versionName(BuildConfig.VERSION_NAME);
         getSystemInfo();
@@ -117,12 +119,18 @@ public class MTCore {
 
     //查找APP更新
     public static void CheckUpdate_new(final String where) {
+        Context context = mContextRef == null ? null : mContextRef.get();
+        Activity activity = mActivityRef == null ? null : mActivityRef.get();
+        if (context == null || activity == null) {
+            // Activity 已被回收，跳过更新检查，避免在已销毁的 Activity 上操作
+            return;
+        }
         CheckUpdateDialog update = new CheckUpdateDialog();
         if (MTCore.get_Now_AndroidVersion() == 19) {
-            showToast(mContext, "很抱歉，当前'梅糖桌面'对4.x版本支持并不完善，如出现报错和停止运行，请拍照或截图发送给：1097681347@qq.com", true);
-            update.check_update(mContext, mActivity, where);
+            showToast(context, "很抱歉，当前'梅糖桌面'对4.x版本支持并不完善，如出现报错和停止运行，请拍照或截图发送给：1097681347@qq.com", true);
+            update.check_update(context, activity, where);
         } else {
-            update.check_update(mContext, mActivity, where);
+            update.check_update(context, activity, where);
         }
     }
 
@@ -133,9 +141,10 @@ public class MTCore {
     }
 
     public static void showToast_new(String s, boolean long_or_short) {
-        // 安全保护：若mContext未初始化（非来自MainActivity的调用），忽略提示
-        if (mContext == null) return;
-        DiyToast.show(mContext, s, long_or_short);
+        // 安全保护：若 mContext 未初始化或 Activity 已被回收，忽略提示
+        Context context = mContextRef == null ? null : mContextRef.get();
+        if (context == null) return;
+        DiyToast.show(context, s, long_or_short);
     }
 
     public static void showToast(Context context, String s, boolean long_or_short) {

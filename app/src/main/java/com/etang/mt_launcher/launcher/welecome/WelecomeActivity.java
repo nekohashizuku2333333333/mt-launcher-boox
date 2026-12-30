@@ -82,8 +82,9 @@ public class WelecomeActivity extends FragmentActivity {
         initView();
         try {
             Intent intent = getIntent();
+            // H6: getStringExtra 可能返回 null，用 !"false".equals() 避免 NPE，默认当作需要显示
             state = intent.getStringExtra("state");
-            if (!state.equals("false")) {
+            if (!"false".equals(state)) {
                 show_dialog();
             }
         } catch (Exception e) {

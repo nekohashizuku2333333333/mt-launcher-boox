@@ -134,4 +134,41 @@
     <string name="accessibility_description">提供悬浮返回按钮功能。此服务不会读取您的屏幕内容，仅用于模拟系统返回键操作。</string>
     <string name="btn_back">返回</string>
     <string name="btn_home">桌面</string>
+
+    <!-- ────── 设置页重构(v2)新增 ────── -->
+    <!-- 分组标题 -->
+    <string name="settings_group_desktop">桌面</string>
+    <string name="settings_group_display">显示</string>
+    <string name="settings_group_apps">应用</string>
+    <string name="settings_group_system">系统</string>
+    <string name="settings_group_about">关于</string>
+    <!-- 新设置项标题 -->
+    <string name="setting_weather">天气</string>
+    <string name="setting_locker">锁屏页</string>
+    <string name="setting_refresh_screen">刷新屏幕</string>
+    <string name="setting_applogs">应用启动记录</string>
+    <!-- 把原硬编码补成资源 -->
+    <string name="setting_fullscreen">全屏显示桌面</string>
+    <string name="info_for_fullscreen">开启后桌面将全屏显示，隐藏状态栏与导航栏</string>
+    <!-- 重启/卸载确认对话框 -->
+    <string name="setting_confirm_restart_title">重启桌面</string>
+    <string name="setting_confirm_restart_msg">确定要重启梅糖桌面吗？未保存的设置可能会丢失。</string>
+    <string name="setting_confirm_uninstall_title">卸载梅糖桌面</string>
+    <string name="setting_confirm_uninstall_msg">确定要卸载梅糖桌面吗？此操作不可恢复。</string>
+    <!-- Toast 文案 -->
+    <string name="setting_toast_need_reboot">部分功能需重启桌面生效，请使用"重载梅糖桌面"功能</string>
+    <string name="setting_toast_floating_no_perm">请授予悬浮窗权限后重新开启</string>
+    <string name="setting_toast_floating_on">悬浮按钮已开启</string>
+    <string name="setting_toast_floating_off">悬浮按钮已关闭</string>
+    <!-- 当前值摘要 -->
+    <string name="setting_value_unset">未设置</string>
+    <string name="setting_value_appname_one">限制一行</string>
+    <string name="setting_value_appname_hind">隐藏应用名</string>
+    <string name="setting_value_appname_nope">显示</string>
+    <string name="setting_value_weather_hidden">已隐藏</string>
+    <!-- 右箭头字符(纯字符,墨水屏友好) -->
+    <string name="setting_arrow" translatable="false">＞</string>
+
+    <!-- Boox 整屏刷新 -->
+    <string name="setting_toast_refresh_sent">已发送屏幕刷新指令</string>
 </resources>

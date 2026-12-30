@@ -61,6 +61,7 @@ import com.etang.mt_launcher.launcher.welecome.WelecomeActivity;
 import com.etang.mt_launcher.tool.beans.Bean_AppInfo;
 import com.etang.mt_launcher.tool.getapps.DeskTopGridViewBaseAdapter;
 import com.etang.mt_launcher.tool.getapps.GetApps;
+import com.etang.mt_launcher.tool.eink.ScreenRefreshHelper;
 import com.etang.mt_launcher.tool.GestureHelper;
 import com.etang.mt_launcher.tool.mtcore.MTCore;
 import com.etang.mt_launcher.tool.mtcore.dialog.AppSearchDialog;
@@ -204,8 +205,10 @@ public class MainActivity extends Activity implements OnClickListener {
                         startActivity(intent);
                         overridePendingTransition(0, 0);
                     } else if (beanAppInfos.get(position).getPackageName().equals(getPackageName() + ".uirefresh")) {//点击了"刷新屏幕"
-                        String s = Build.BRAND;
-                        if (s.equals("Allwinner")) {
+                        // Onyx Boox:发送系统整屏刷新广播;其它品牌维持原行为
+                        if (ScreenRefreshHelper.sendBooxRefresh(MainActivity.this)) {
+                            // Boox 设备已处理
+                        } else if (Build.BRAND.equals("Allwinner")) {
                             Intent intent_refresh = new Intent("android.eink.force.refresh");
                             sendBroadcast(intent_refresh);
                         } else {
@@ -302,18 +305,12 @@ public class MainActivity extends Activity implements OnClickListener {
     }
 
     private void check_full_window() {
-        try {
-            SharedPreferences sharedPreferences = getSharedPreferences("info", MODE_PRIVATE);
-            if (sharedPreferences.getString("setting_full_windows", null).equals("true")) {
-                getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN);
-            } else {
-                getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
-            }
-        } catch (Exception e) {
-            SharedPreferences sharedPreferences = getSharedPreferences("info", MODE_PRIVATE);
-            sharedPreferences.edit().putString("setting_full_windows", "false").commit();
+        SharedPreferences sharedPreferences = getSharedPreferences("info", MODE_PRIVATE);
+        // H6: 给默认值 "false" 并用字面量.equals() 避免 NPE，去掉异常做控制流
+        if ("true".equals(sharedPreferences.getString("setting_full_windows", "false"))) {
+            getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN);
+        } else {
             getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
-            MTCore.showToast_new("出现错误", true);
         }
     }
 
@@ -328,10 +325,10 @@ public class MainActivity extends Activity implements OnClickListener {
     private void check_Language(Context context, SharedPreferences sharedPreferences) {
         int language = 0;
         try {
-            //读取SharedPreferences数据，默认选中第一项
-            language = Integer.valueOf(sharedPreferences.getString("language", null));
+            //读取SharedPreferences数据，默认选中第一项（H6: 给默认值 "0" 避免 NPE）
+            language = Integer.valueOf(sharedPreferences.getString("language", "0"));
         } catch (Exception e) {
-            sharedPreferences.edit().putString("language", "0").commit();
+            sharedPreferences.edit().putString("language", "0").apply();
             language = 0;
         }
         //根据读取到的数据，进行设置
@@ -484,60 +481,34 @@ public class MainActivity extends Activity implements OnClickListener {
 
 
     public static void check_oldman_mode(Context context, SharedPreferences sharedPreferences) {
-        try {
-            String offline = sharedPreferences.getString("oldman", null);
-            if (offline.equals("true")) {
-                offline_mode = true;
-            } else {
-                offline_mode = false;
-            }
-        } catch (Exception e) {
-            SharedPreferences.Editor editor = context.getSharedPreferences("info", context.MODE_PRIVATE).edit();
-            editor.putString("oldman", "false");//日期文本大小
-            editor.apply();
-        }
+        // H6: 给默认值 "false" 并用字面量.equals() 避免 NPE
+        offline_mode = "true".equals(sharedPreferences.getString("oldman", "false"));
     }
 
     public static void check_offline_mode(Context context, SharedPreferences sharedPreferences) {
-        try {
-            String offline = sharedPreferences.getString("offline", null);
-            if (offline.equals("true")) {
-                offline_mode = true;
-            } else {
-                offline_mode = false;
-            }
-        } catch (Exception e) {
-            SharedPreferences.Editor editor = context.getSharedPreferences("info", context.MODE_PRIVATE).edit();
-            editor.putString("offline", "false");//日期文本大小
-            editor.apply();
-        }
+        // H6: 同上
+        offline_mode = "true".equals(sharedPreferences.getString("offline", "false"));
     }
 
     public static void check_view_hind(Context context, SharedPreferences sharedPreferences) {
 //        if (Build.BRAND.toString().equals("Allwinner")) {
 //            iv_setting_refresh.setVisibility(View.GONE);
 //        }
-        try {
-            String ico_info = sharedPreferences.getString("setting_ico_hind", null);
-            if (ico_info.equals("true")) {
-                line_bottom.setVisibility(View.GONE);
-            } else {
-                line_bottom.setVisibility(View.VISIBLE);
-            }
-        } catch (Exception e) {
-            SharedPreferences.Editor editor = context.getSharedPreferences("info", context.MODE_PRIVATE).edit();
-            editor.putString("setting_ico_hind", "false");//日期文本大小
-            editor.apply();
+        // H6: 同上
+        if ("true".equals(sharedPreferences.getString("setting_ico_hind", "false"))) {
+            line_bottom.setVisibility(View.GONE);
+        } else {
+            line_bottom.setVisibility(View.VISIBLE);
         }
     }
 
     private void get_applist_number(Context context, SharedPreferences sharedPreferences) {
         try {
-            String applist_number = sharedPreferences.getString("applist_number", null);
-            if (applist_number.equals("auto")) {
+            // H6: 给默认值 "auto" 避免 NPE；保留 try-catch 兜底 Integer.valueOf 的 NumberFormatException
+            String applist_number = sharedPreferences.getString("applist_number", "auto");
+            if ("auto".equals(applist_number)) {
                 mListView.setNumColumns(GridView.AUTO_FIT);
-            }
-            if (!applist_number.equals("auto")) {
+            } else {
                 mListView.setNumColumns(Integer.valueOf(applist_number));
             }
         } catch (Exception e) {
@@ -563,8 +534,9 @@ public class MainActivity extends Activity implements OnClickListener {
      * 检查图片
      */
     private void images_upgrade(Context c, SharedPreferences sharedPreferences) {
+        // H6: 给默认值 "applist" 避免 NPE，去掉异常做控制流；保留 try-catch 兜底可能的资源异常
+        String images_mode = sharedPreferences.getString("images_info", "applist");
         try {
-            String images_mode = sharedPreferences.getString("images_info", null);
             if (images_mode.equals("ql")) {
                 iv_index_back.setImageResource(R.drawable.mi_haole);
                 iv_index_back.setVisibility(View.VISIBLE);
@@ -804,7 +776,10 @@ public class MainActivity extends Activity implements OnClickListener {
             @Override
             public void onSwipeDown() {
                 // 下滑 → 刷新屏幕
-                if (Build.BRAND.equals("Allwinner")) {
+                // Onyx Boox:发送系统整屏刷新广播;其它品牌维持原行为
+                if (ScreenRefreshHelper.sendBooxRefresh(MainActivity.this)) {
+                    // Boox 设备已处理
+                } else if (Build.BRAND.equals("Allwinner")) {
                     Intent intent = new Intent("android.eink.force.refresh");
                     sendBroadcast(intent);
                 } else {
@@ -960,8 +935,17 @@ public class MainActivity extends Activity implements OnClickListener {
         if (handler != null && runnable != null) {
             handler.removeCallbacks(runnable);
         }
-        unregisterReceiver(batteryLevelRcvr);
-        appinstallserver.unregister(this);
+        // M5: 判空 + try-catch，避免 receiver 未注册或前置流程异常时 onDestroy 崩溃
+        if (batteryLevelRcvr != null) {
+            try {
+                unregisterReceiver(batteryLevelRcvr);
+            } catch (IllegalArgumentException e) {
+                // receiver 未注册或已注销，忽略
+            }
+        }
+        if (appinstallserver != null) {
+            appinstallserver.unregister(this);
+        }
     }
 
     /**
@@ -1035,8 +1019,10 @@ public class MainActivity extends Activity implements OnClickListener {
                 break;
             //刷新
             case R.id.iv_setting_refresh:
-                String s = Build.BRAND;
-                if (s.equals("Allwinner")) {
+                // Onyx Boox:发送系统整屏刷新广播;其它品牌维持原行为
+                if (ScreenRefreshHelper.sendBooxRefresh(MainActivity.this)) {
+                    // Boox 设备已处理
+                } else if (Build.BRAND.equals("Allwinner")) {
 //                    Intent intent_clear = new Intent("com.mogu.clear_mem");
 //                    sendBroadcast(intent_clear);
                     Intent intent = new Intent("android.eink.force.refresh");

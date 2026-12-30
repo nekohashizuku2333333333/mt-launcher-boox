@@ -24,6 +24,7 @@
         android:layout_width="44dp"
         android:layout_height="44dp"
         android:layout_marginStart="3dp"
+        android:layout_marginLeft="3dp"
         android:background="@drawable/shaper_floating_button"
         android:gravity="center"
         android:text="⌂"
