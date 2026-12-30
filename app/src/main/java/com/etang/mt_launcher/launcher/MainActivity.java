@@ -61,6 +61,7 @@ import com.etang.mt_launcher.launcher.welecome.WelecomeActivity;
 import com.etang.mt_launcher.tool.beans.Bean_AppInfo;
 import com.etang.mt_launcher.tool.getapps.DeskTopGridViewBaseAdapter;
 import com.etang.mt_launcher.tool.getapps.GetApps;
+import com.etang.mt_launcher.tool.eink.ScreenRefreshHelper;
 import com.etang.mt_launcher.tool.GestureHelper;
 import com.etang.mt_launcher.tool.mtcore.MTCore;
 import com.etang.mt_launcher.tool.mtcore.dialog.AppSearchDialog;
@@ -204,8 +205,10 @@ public class MainActivity extends Activity implements OnClickListener {
                         startActivity(intent);
                         overridePendingTransition(0, 0);
                     } else if (beanAppInfos.get(position).getPackageName().equals(getPackageName() + ".uirefresh")) {//点击了"刷新屏幕"
-                        String s = Build.BRAND;
-                        if (s.equals("Allwinner")) {
+                        // Onyx Boox:发送系统整屏刷新广播;其它品牌维持原行为
+                        if (ScreenRefreshHelper.sendBooxRefresh(MainActivity.this)) {
+                            // Boox 设备已处理
+                        } else if (Build.BRAND.equals("Allwinner")) {
                             Intent intent_refresh = new Intent("android.eink.force.refresh");
                             sendBroadcast(intent_refresh);
                         } else {
@@ -773,7 +776,10 @@ public class MainActivity extends Activity implements OnClickListener {
             @Override
             public void onSwipeDown() {
                 // 下滑 → 刷新屏幕
-                if (Build.BRAND.equals("Allwinner")) {
+                // Onyx Boox:发送系统整屏刷新广播;其它品牌维持原行为
+                if (ScreenRefreshHelper.sendBooxRefresh(MainActivity.this)) {
+                    // Boox 设备已处理
+                } else if (Build.BRAND.equals("Allwinner")) {
                     Intent intent = new Intent("android.eink.force.refresh");
                     sendBroadcast(intent);
                 } else {
@@ -1013,8 +1019,10 @@ public class MainActivity extends Activity implements OnClickListener {
                 break;
             //刷新
             case R.id.iv_setting_refresh:
-                String s = Build.BRAND;
-                if (s.equals("Allwinner")) {
+                // Onyx Boox:发送系统整屏刷新广播;其它品牌维持原行为
+                if (ScreenRefreshHelper.sendBooxRefresh(MainActivity.this)) {
+                    // Boox 设备已处理
+                } else if (Build.BRAND.equals("Allwinner")) {
 //                    Intent intent_clear = new Intent("com.mogu.clear_mem");
 //                    sendBroadcast(intent_clear);
                     Intent intent = new Intent("android.eink.force.refresh");

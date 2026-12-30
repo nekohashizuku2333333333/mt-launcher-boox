@@ -14,7 +14,9 @@ android {
         // 最低支持的SDK版本，低于此版本的设备将无法安装应用
         minSdkVersion 15
         // 目标SDK版本，指定应用设计所针对的Android系统版本
-        targetSdkVersion 33
+        // 目标 Android 11(API 30):Boox 电纸书固件多为 Android 11,
+        // target 30 可避免 Android 12+ 的广播/前台服务限制假设
+        targetSdkVersion 30
         // 版本号，用于内部版本管理，通常是一个整数
         versionCode 250116
         // 版本名称，用于向用户展示的版本信息

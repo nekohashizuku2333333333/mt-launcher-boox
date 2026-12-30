@@ -85,4 +85,7 @@
     <string name="accessibility_description">Provides floating back button functionality. This service does not read your screen content; it only simulates the system back key.</string>
     <string name="btn_back">Back</string>
     <string name="btn_home">Home</string>
+
+    <!-- Boox full-screen refresh -->
+    <string name="setting_toast_refresh_sent">Screen refresh command sent</string>
 </resources>

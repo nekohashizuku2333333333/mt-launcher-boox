@@ -25,6 +25,7 @@ import com.etang.mt_launcher.launcher.settings.textsizesetting.TextSizeSetting;
 import com.etang.mt_launcher.launcher.settings.view.SettingRowCallback;
 import com.etang.mt_launcher.launcher.settings.view.SettingRowView;
 import com.etang.mt_launcher.tool.mtcore.MTCore;
+import com.etang.mt_launcher.tool.eink.ScreenRefreshHelper;
 import com.etang.mt_launcher.tool.mtcore.dialog.UnInstallDialog;
 import com.etang.mt_launcher.tool.floating.FloatingButtonService;
 import com.etang.mt_launcher.tool.sql.MyDataBaseHelper;
@@ -236,8 +237,12 @@ public class SettingActivity extends Activity {
                         com.etang.mt_launcher.launcher.settings.locker.MTLocker.class));
                 break;
             case SettingsCatalog.ID_REFRESH_SCREEN:
-                row.setOnRowClickListener(switchTo(
-                        com.etang.mt_launcher.launcher.settings.uirefresh.UireFreshActivity.class));
+                row.setOnRowClickListener(new SettingRowCallback.OnRowClick() {
+                    @Override
+                    public void onClick() {
+                        refreshScreen();
+                    }
+                });
                 break;
             case SettingsCatalog.ID_ABOUT:
                 row.setOnRowClickListener(switchTo(
@@ -387,6 +392,18 @@ public class SettingActivity extends Activity {
             }
         });
         builder.show();
+    }
+
+    /**
+     * 设置页"刷新屏幕"动作行:Onyx Boox 设备直接发送系统整屏刷新广播,
+     * 其余设备保持原有行为(进入黑白屏闪烁局刷页)。
+     */
+    private void refreshScreen() {
+        if (!ScreenRefreshHelper.sendBooxRefresh(SettingActivity.this)) {
+            startActivity(new Intent(SettingActivity.this,
+                    com.etang.mt_launcher.launcher.settings.uirefresh.UireFreshActivity.class));
+            overridePendingTransition(0, 0);
+        }
     }
 
     private void confirmRestart() {

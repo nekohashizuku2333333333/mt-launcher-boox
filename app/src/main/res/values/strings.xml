@@ -168,4 +168,7 @@
     <string name="setting_value_weather_hidden">已隐藏</string>
     <!-- 右箭头字符(纯字符,墨水屏友好) -->
     <string name="setting_arrow" translatable="false">＞</string>
+
+    <!-- Boox 整屏刷新 -->
+    <string name="setting_toast_refresh_sent">已发送屏幕刷新指令</string>
 </resources>

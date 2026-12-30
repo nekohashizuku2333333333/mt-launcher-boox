@@ -85,4 +85,7 @@
     <string name="accessibility_description">フローティング戻るボタン機能を提供します。画面内容は読み取りません。</string>
     <string name="btn_back">戻る</string>
     <string name="btn_home">ホーム</string>
+
+    <!-- Boox 全面リフレッシュ -->
+    <string name="setting_toast_refresh_sent">画面更新命令を送信しました</string>
 </resources>
