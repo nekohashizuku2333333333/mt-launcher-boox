@@ -75,6 +75,19 @@ public class SettingRowView extends LinearLayout {
         iconView.setImageResource(item.iconRes);
         titleView.setText(item.titleRes);
 
+        // TOGGLE 行默认整行可点击翻转 CheckBox:
+        // Activity 只注册 OnCheckChange,不一定会调 setOnRowClickListener,
+        // 若不在这里兜底,TOGGLE 行整行点击就是死的(CheckBox clickable=false)。
+        // NAV/ACTION/外部显式调用 setOnRowClickListener 时会覆盖此 listener。
+        if (item.type == SettingItem.Type.TOGGLE) {
+            setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    checkBox.toggle();
+                }
+            });
+        }
+
         // 说明副行
         if (item.descRes != 0) {
             descView.setText(item.descRes);
